@@ -21,10 +21,10 @@ scene.add(new THREE.HemisphereLight(0xdceeff,0x4a503a,2.0));const sun=new THREE.
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),texture('#626b50',4));ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
 const road=box(10,.035,95,mat(0x454943),0,.02,-18,false);road.rotation.y=0;
 for(let i=0;i<24;i++){box(.16,.04,2.5,mat(0xc7b98c),0,.05,-55+i*3.5,false)}
-const concrete=texture('#aaa99a',7),brick=texture('#8c8171',9),roof=mat(0x424a47),dark=mat(0x28312e),glass= new THREE.MeshStandardMaterial({color:0x45616b,metalness:.35,roughness:.25});
+const concrete=texture('#aaa99a',7),brick=texture('#8c8171',9),doorTexture=texture('#594331',11),roof=mat(0x424a47),dark=mat(0x28312e),glass= new THREE.MeshStandardMaterial({color:0x45616b,metalness:.35,roughness:.25});
 function building(x,z,w,h,d){
 const t=.32,doorW=1.35,doorH=2.35,front=z+d/2;
-box(w,h,d,brick,x,h/2,z,false);
+// Open building shell: separate walls leave a real doorway and walkable interior.
 box(w-.3,.18,d-.3,mat(0x625e50),x,.08,z,false);
 box(w,h,.35,brick,x,h/2,z-d/2,true);
 box(.35,h,d,brick,x-w/2+.17,h/2,z,true);box(.35,h,d,brick,x+w/2-.17,h/2,z,true);
@@ -35,7 +35,7 @@ box(doorW,h-doorH,.35,brick,x,h-(h-doorH)/2,front,true);
 box(doorW+.25,.15,.5,roof,x,h+.08,z,false);
 for(let xx=-w/2+1;xx<w/2-.5;xx+=2.2){box(.95,1.25,.08,glass,x+xx,h*.62,z-d/2-.05,false);box(.12,1.4,.12,dark,x+xx-.52,h*.62,z-d/2-.08,false);box(.12,1.4,.12,dark,x+xx+.52,h*.62,z-d/2-.08,false)}
 const hinge=new THREE.Group();hinge.position.set(x-doorW/2,0,front+.03);scene.add(hinge);
-const panel=new THREE.Mesh(new THREE.BoxGeometry(doorW,doorH,.13),texture('#594331',11));panel.position.set(doorW/2,doorH/2,0);panel.castShadow=true;panel.receiveShadow=true;hinge.add(panel);
+const panel=new THREE.Mesh(new THREE.BoxGeometry(doorW,doorH,.13),doorTexture);panel.position.set(doorW/2,doorH/2,0);panel.castShadow=true;panel.receiveShadow=true;hinge.add(panel);
 const trim= new THREE.Mesh(new THREE.BoxGeometry(.08,doorH*.9,.18),mat(0x292a25,.55,.25));trim.position.set(doorW-.17,doorH/2,-.1);hinge.add(trim);
 const knob=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),mat(0xc39a48,.3,.75));knob.position.set(doorW-.2,1.05,-.13);hinge.add(knob);
 doors.push({hinge,open:false,angle:0,x,z:front});
