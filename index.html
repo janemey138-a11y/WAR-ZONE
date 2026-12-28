@@ -136,7 +136,7 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
  // This extension adds a broad road network and six separated villages.
  const extensionGround=new THREE.Mesh(new THREE.PlaneGeometry(150,220),texture('#626b50',31));
  extensionGround.rotation.x=-Math.PI/2;extensionGround.position.set(0,-.018,-180);extensionGround.receiveShadow=true;scene.add(extensionGround);
- const asphalt=mat(0x555a52),yellowRoad=mat(0xf1d84d),roadEdge=mat(0x8c9188);
+ const asphalt=mat(0x555a52),yellowRoad=mat(0xf1d84d);
  // Long connecting road continues the existing central road into the new area.
  box(14,.045,220,asphalt,0,.045,-180,false);
  for(let z=-76;z>-286;z-=7){box(.2,.035,3.2,yellowRoad,0,.08,z,false)}
@@ -147,15 +147,13 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
    box(150,.05,10,asphalt,0,.05,z,false);
    // Single yellow centre line; remove thick white lane markings.
    box(150,.035,.2,yellowRoad,0,.09,z,false);
-   // Sidewalks remain outside the one-way carriageway.
-   for(const s of [-1,1])box(150,.07,1.5,roadEdge,0,.09,z+s*6.1,false);
+   // No white sidewalk/edge strips across the roads.
  }
  const sideRoadX=[-75,-25,25,75];
  for(const x of sideRoadX){
    box(10,.05,220,asphalt,x,.05,-180,false);
    box(.2,.035,220,yellowRoad,x,.09,-180,false);
-   // Remove thick white lane separators; keep simple outer sidewalks.
-   for(const s of [-1,1])box(1.5,.07,220,roadEdge,x+s*6.1,.09,-180,false);
+   // No white sidewalk/edge strips along the roads.
  }
  // One-way traffic arrows: vertical avenues go north; cross streets alternate direction.
  const arrowMat=mat(0xf1d84d,.55);
