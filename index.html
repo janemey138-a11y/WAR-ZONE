@@ -170,7 +170,7 @@ for(let j=0;j<5;j++){box(.16,.8,.16,mat(0x5d432e),39.2+j*.4,.75,-30,false);box(.
 // fences, crates, barrels, parked military vehicle
 // Removed roadside fences from both road corridors so streets stay unobstructed.
 const olive=mat(0x46533a),rubber=mat(0x161a18),metal=mat(0x303a3c,.55,.55);
- vehicle=new THREE.Group();vehicle.position.set(5.2,0,-21);scene.add(vehicle);
+ vehicle=new THREE.Group();vehicle.position.set(25,0,-21);scene.add(vehicle);
  const carBody=new THREE.Mesh(new THREE.BoxGeometry(2.35,.72,4.65),mat(0x344b3b,.48,.32));carBody.position.y=.85;carBody.castShadow=true;vehicle.add(carBody);
  const hood=new THREE.Mesh(new THREE.BoxGeometry(2.2,.25,1.2),mat(0x435b45,.5,.28));hood.position.set(0,1.25,-1.55);vehicle.add(hood);
  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.95,.9,2.2),mat(0x263a3a,.25,.22));cabin.position.set(0,1.55,.25);vehicle.add(cabin);
