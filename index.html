@@ -13,7 +13,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
 let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[],car;
-let basementY=-5.2,basementX=60,basementZ=-185,fenceZ=-175.8,h55x=60;
+let basementY=-5.2,basementX=60,basementZ=-185,fenceZ=-175.8,h55x=60,basementDoorZ=-178.8;
 const worldColliders=[];
 function mat(color,rough=.9,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(w,h,d,m,x,y,z,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(collide)worldColliders.push(new THREE.Box3().setFromObject(o));return o}
@@ -257,11 +257,14 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
  box(5.6,.35,13,bunkerWall,basementX+3.7,basementY+3.95,basementZ,false);
  box(1.8,.35,5.6,bunkerWall,basementX,basementY+3.95,basementZ-3.7,false);
  box(1.8,.35,5.6,bunkerWall,basementX,basementY+3.95,basementZ+3.7,false);
- const hatch=new THREE.Group();hatch.position.set(basementX,0,basementZ);
- const hatchDoor=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,1.55),gateWood);hatchDoor.position.set(0,.18,0);hatch.add(hatchDoor);scene.add(hatch);
- const hatchLabel=new THREE.Mesh(new THREE.BoxGeometry(1.1,.035,.12),bunkerMetal);hatchLabel.position.set(0,.255,.48);hatch.add(hatchLabel);
- // Stairwell descends from the indoor hatch into the hidden room.
- for(let s=0;s<9;s++){const step=new THREE.Mesh(new THREE.BoxGeometry(1.7,.18,.62),bunkerMetal);step.position.set(basementX,basementY+3.55-s*.38,basementZ+1.5+s*.55);scene.add(step)}
+ // Direct open stair entrance just inside house 55's front doorway.
+ basementDoorZ=basementZ+6.2;
+ const stairFrame=mat(0x68747a,.55,.35);
+ box(2.35,.18,2.35,bunkerMetal,basementX,.02,basementDoorZ,false);
+ box(.18,2.8,.18,stairFrame,basementX-1.05,-.9,basementDoorZ-.15,false);
+ box(.18,2.8,.18,stairFrame,basementX+1.05,-.9,basementDoorZ-.15,false);
+ // Uncovered stairwell descends directly from the house entrance into the basement.
+ for(let s=0;s<9;s++){const step=new THREE.Mesh(new THREE.BoxGeometry(1.7,.18,.62),bunkerMetal);step.position.set(basementX,basementY+3.55-s*.38,basementDoorZ-.35-s*.62);step.castShadow=true;scene.add(step)}
  // Hacker workstation: multiple glowing monitors, desk, server racks and equipment.
  box(5.8,.22,1.25,bunkerMetal,basementX,basementY+1.05,basementZ-4.5,false);
  for(let m=0;m<3;m++){
@@ -412,9 +415,10 @@ function update(dt){
      camera.up.set(0,1,0);camera.position.set(player.x,1.7,player.z);
      camera.rotation.set(0,player.yaw,0,'YXZ');
    }else if(player.inBasement){
-     player.inBasement=false;player.x=basementX;player.z=basementZ+1.9;
+     player.inBasement=false;player.x=basementX;player.z=basementDoorZ+1.4;
      camera.position.set(player.x,1.7,player.z);
-   }else if(Math.hypot(player.x-basementX,player.z-basementZ)<4.8){
+   }else if(Math.hypot(player.x-basementX,player.z-basementDoorZ)<3.4){
+     // Enter directly from the open front doorway down the visible stairs.
      player.inBasement=true;player.x=basementX;player.z=basementZ;
      camera.position.set(player.x,basementY+1.65,player.z);
    }else if(Math.hypot(player.x-car.position.x,player.z-car.position.z)<4.2){
