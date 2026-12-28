@@ -270,8 +270,7 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
  }
  for(let x=-4;x<=4;x+=2)box(.12,.12,.12,screenGlow,basementX+x,basementY+3.65,basementZ+5.7,false);
  // The hatch can be used only from inside house 55; OPEN toggles basement access.
- player.inBasement=false;
- player.basementEntry={x:basementX,z:basementZ};
+ // Player state is initialized after the world has been constructed.
  // Dog stays inside the fenced yard.
  const dog=new THREE.Group(),dogFur=mat(0x8b5b32),dogDark=mat(0x34251d);
  function dogPart(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;dog.add(o)}
@@ -319,7 +318,7 @@ const olive=mat(0x46533a),rubber=mat(0x161a18),metal=mat(0x303a3c,.55,.55);box(5
  }
  developerBillboard();
  
-player={x:0,z:12,yaw:0,pitch:0};camera.position.set(0,1.7,12);
+player={x:0,z:12,yaw:0,pitch:0,inBasement:false,basementEntry:{x:basementX,z:basementZ}};camera.position.set(0,1.7,12);
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 }
 function makeWeapon(){
