@@ -56,7 +56,8 @@ const doorPanelInset=new THREE.Mesh(new THREE.BoxGeometry(.82,1.45,.025),mat(0x7
 doors.push({hinge,open:false,angle:0,x,z:front});
 }
 
-building(0,-12,10,5.8,8);building(-12,-25,11,6,10);building(13,-30,12,8,11);building(-15,-43,13,7,12);building(15,-50,14,9,12);building(0,-70,18,8,12);
+// Houses beside the developer billboard removed as requested; mosque remains unchanged.
+building(13,-30,12,8,11);building(-15,-43,13,7,12);building(15,-50,14,9,12);building(0,-70,18,8,12);
 // Distinctive luxury villa inspired by the user's reference photo.
 function luxuryVilla(x,z){
  const ivory=mat(0xf0eee5),trim=mat(0xd8d4c8),roofWhite=mat(0xf8f7f0),window=new THREE.MeshStandardMaterial({color:0x244d5a,metalness:.22,roughness:.2});
