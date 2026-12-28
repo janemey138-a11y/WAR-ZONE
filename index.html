@@ -20,6 +20,28 @@ scene.add(new THREE.HemisphereLight(0xe8f4ff,0x77745d,2.8));const sun=new THREE.
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),texture('#626b50',4));ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
 const road=box(14,.035,110,mat(0x555b50),0,.02,-22,false);road.rotation.y=0;
 for(let i=0;i<24;i++){box(.16,.04,2.5,mat(0xc7b98c),0,.05,-55+i*3.5,false)}
+// Planned city street grid: asphalt lanes, sidewalks, yellow road-edge lines and junction markings.
+const asphalt=mat(0x42484a),sidewalk=mat(0xb9b4a4),roadYellow=mat(0xf2d33f),roadDash=mat(0xe8e5d8);
+function streetZ(x,z,len=100,width=8){
+ box(width,.045,len,asphalt,x,.035,z,false);
+ for(const side of [-1,1]){
+  box(.16,.055,len,roadYellow,x+side*(width/2-.22),.065,z,false);
+  box(1.15,.065,len,sidewalk,x+side*(width/2+.85),.055,z,false);
+ }
+ for(let p=-len/2+2;p<len/2-1;p+=7)box(.14,.055,3.1,roadDash,x,.068,z+p,false);
+}
+function streetX(x,z,len=76,width=8){
+ box(len,.045,width,asphalt,x,.035,z,false);
+ for(const side of [-1,1]){
+  box(len,.055,.16,roadYellow,x,.065,z+side*(width/2-.22),false);
+  box(len,.065,1.15,sidewalk,x,.055,z+side*(width/2+.85),false);
+ }
+ for(let p=-len/2+2;p<len/2-1;p+=7)box(3.1,.055,.14,roadDash,x+p,.068,z,false);
+}
+streetZ(-25,-35,100,8);streetZ(25,-35,100,8);
+[-4,-35,-62,-82].forEach(z=>streetX(0,z,76,8));
+// Yellow zebra crossing bands at the central intersections.
+for(const z of [-4,-35,-62])for(let i=-3;i<=3;i++)box(.48,.06,3.2,roadDash,i*1.0,.075,z,false);
 const concrete=texture('#c9c2ae',7),brick=texture('#c9a77b',9),cream=texture('#d9c8a7',13),sand=texture('#b98d63',17),doorTexture=texture('#573322',11),roof=texture('#8f3e2d',23),roofEdge=mat(0x642b23),dark=mat(0x38443d),glass=new THREE.MeshStandardMaterial({color:0x8fc1d0,metalness:.18,roughness:.22});
 function building(x,z,w,h,d){
 const t=.32,doorW=1.55,doorH=2.45,front=z+d/2;
