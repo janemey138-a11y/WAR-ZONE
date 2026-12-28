@@ -138,11 +138,11 @@ for(let i=0;i<14;i++){let x=(Math.random()-.5)*34,z=-Math.random()*62;let trunk=
  // Developer billboard: user's portrait and bilingual Pashto/English credit.
  function developerBillboard(){
   const frame=mat(0x4a3020),gold=mat(0xd6b45e,.35,.5),boardMat=mat(0x111d22);
-  const g=new THREE.Group();g.position.set(0,0,3.6);scene.add(g);
-  box(12.8,.35,.45,frame,0,6.55,3.6,false);box(12.8,.35,.45,frame,0,.55,3.6,false);
-  box(.35,6.3,.45,frame,-6.2,3.55,3.6,false);box(.35,6.3,.45,frame,6.2,3.55,3.6,false);
-  const back=new THREE.Mesh(new THREE.PlaneGeometry(12.2,5.9),boardMat);back.position.set(0,3.55,3.34);scene.add(back);
-  const border=new THREE.Mesh(new THREE.PlaneGeometry(11.9,5.65),new THREE.MeshBasicMaterial({color:0x20333a}));border.position.set(0,3.55,3.30);scene.add(border);
+  const g=new THREE.Group();g.position.set(0,0,-25);scene.add(g);
+  box(12.8,.35,.45,frame,0,6.55,-25,false);box(12.8,.35,.45,frame,0,.55,-25,false);
+  box(.35,6.3,.45,frame,-6.2,3.55,-25,false);box(.35,6.3,.45,frame,6.2,3.55,-25,false);
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(12.2,5.9),boardMat);back.position.set(0,3.55,-24.74);scene.add(back);
+  const border=new THREE.Mesh(new THREE.PlaneGeometry(11.9,5.65),new THREE.MeshBasicMaterial({color:0x20333a}));border.position.set(0,3.55,-24.70);scene.add(border);
   const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=600;
   const ctx=canvas.getContext('2d');ctx.fillStyle='#10232b';ctx.fillRect(0,0,1200,600);
   ctx.strokeStyle='#d7b76a';ctx.lineWidth=12;ctx.strokeRect(12,12,1176,576);
@@ -154,11 +154,11 @@ for(let i=0;i<14;i++){let x=(Math.random()-.5)*34,z=-Math.random()*62;let trunk=
   ctx.fillStyle='#f5d78b';ctx.font='bold 44px Arial';ctx.fillText('افغانستان 🇦🇫',790,425);
   ctx.direction='ltr';ctx.fillStyle='#c8d6d7';ctx.font='30px Arial';ctx.fillText('GAME IN DEVELOPMENT',790,510);
   const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-  const textPlane=new THREE.Mesh(new THREE.PlaneGeometry(8.0,4.0),new THREE.MeshBasicMaterial({map:tex}));textPlane.position.set(1.75,3.55,3.27);scene.add(textPlane);
+  const textPlane=new THREE.Mesh(new THREE.PlaneGeometry(8.0,4.0),new THREE.MeshBasicMaterial({map:tex}));textPlane.position.set(1.75,3.55,-24.67);scene.add(textPlane);
   const portraitTex=new THREE.TextureLoader().load('./faridullah.jpg');portraitTex.colorSpace=THREE.SRGBColorSpace;
-  const portrait=new THREE.Mesh(new THREE.PlaneGeometry(3.25,4.0),new THREE.MeshBasicMaterial({map:portraitTex}));portrait.position.set(-4.0,3.55,3.26);scene.add(portrait);
-  for(const x of [-5.95,5.95]){const post=new THREE.Mesh(new THREE.BoxGeometry(.32,4.2,.32),frame);post.position.set(x,2.5,3.6);scene.add(post)}
-  const plaque=new THREE.Mesh(new THREE.BoxGeometry(13.5,.45,.65),gold);plaque.position.set(0,.22,3.6);scene.add(plaque);
+  const portrait=new THREE.Mesh(new THREE.PlaneGeometry(3.25,4.0),new THREE.MeshBasicMaterial({map:portraitTex}));portrait.position.set(-4.0,3.55,-24.66);scene.add(portrait);
+  for(const x of [-5.95,5.95]){const post=new THREE.Mesh(new THREE.BoxGeometry(.32,4.2,.32),frame);post.position.set(x,2.5,-25);scene.add(post)}
+  const plaque=new THREE.Mesh(new THREE.BoxGeometry(13.5,.45,.65),gold);plaque.position.set(0,.22,-25);scene.add(plaque);
  }
  developerBillboard();
  
