@@ -10,14 +10,14 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[],vehicle,wheelMeshes=[],driving=false,vehicleSpeed=0,helicopter,heliRotor,metroTrain,metroWheels=[];
+let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[],vehicle,wheelMeshes=[],driving=false,vehicleSpeed=0;
 const worldColliders=[];
 function mat(color,rough=.9,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(w,h,d,m,x,y,z,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(collide)worldColliders.push(new THREE.Box3().setFromObject(o));return o}
 function texture(color,seed=1){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=color;x.fillRect(0,0,512,512);let n=seed;for(let i=0;i<18000;i++){n=(n*1664525+1013904223)>>>0;let v=n%90;x.fillStyle='rgba(0,0,0,'+(v/900)+')';x.fillRect(n%512,(n>>>8)%512,1+(n%3),1+(n%3))}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:.92})}
-function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb8c1);scene.fog=new THREE.Fog(0xaabfc5,150,390);camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,520);camera.position.set(0,1.7,8);camera.up.set(0,1,0);camera.rotation.order='YXZ';renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.insertBefore(renderer.domElement,$('hud'));clock=new THREE.Clock();
-scene.add(new THREE.HemisphereLight(0xe8f4ff,0x77745d,2.8));const sun=new THREE.DirectionalLight(0xffedcf,4.2);sun.position.set(-18,32,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(420,420),texture('#626b50',4));ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
+function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb8c1);scene.fog=new THREE.Fog(0xaabfc5,42,125);camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,180);camera.position.set(0,1.7,8);camera.up.set(0,1,0);camera.rotation.order='YXZ';renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.insertBefore(renderer.domElement,$('hud'));clock=new THREE.Clock();
+scene.add(new THREE.HemisphereLight(0xe8f4ff,0x77745d,2.8));const sun=new THREE.DirectionalLight(0xffedcf,4.2);sun.position.set(-18,32,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),texture('#626b50',4));ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
 const road=box(14,.035,110,mat(0x555b50),0,.02,-22,false);road.rotation.y=0;
 for(let i=0;i<24;i++){box(.16,.04,2.5,mat(0xc7b98c),0,.05,-55+i*3.5,false)}
 // Planned city street grid: asphalt lanes, sidewalks, yellow road-edge lines and junction markings.
@@ -38,10 +38,8 @@ function streetX(x,z,len=76,width=8){
  }
  for(let p=-len/2+2;p<len/2-1;p+=7)box(3.1,.055,.14,roadDash,x+p,.068,z,false);
 }
-streetZ(-25,-105,290,8);streetZ(25,-105,290,8);
-[-4,-35,-62,-92,-122,-152,-182,-212,-242].forEach(z=>streetX(0,z,76,8));
-streetZ(-70,-145,210,7);streetZ(70,-145,210,7);
-[-92,-122,-152,-182,-212].forEach(z=>{streetX(-70,z,62,7);streetX(70,z,62,7)});
+streetZ(-25,-35,100,8);streetZ(25,-35,100,8);
+[-4,-35,-62,-82].forEach(z=>streetX(0,z,76,8));
 // Yellow zebra crossing bands at the central intersections.
 for(const z of [-4,-35,-62])for(let i=-3;i<=3;i++)box(.48,.06,3.2,roadDash,i*1.0,.075,z,false);
 const concrete=texture('#c9c2ae',7),brick=texture('#c9a77b',9),cream=texture('#d9c8a7',13),sand=texture('#b98d63',17),doorTexture=texture('#573322',11),roof=texture('#8f3e2d',23),roofEdge=mat(0x642b23),dark=mat(0x38443d),glass=new THREE.MeshStandardMaterial({color:0x8fc1d0,metalness:.18,roughness:.22});
@@ -96,12 +94,6 @@ doors.push({hinge,open:false,angle:0,x,z:front});
 }
 
 building(0,-17,10,5.8,8);building(-12,-22,11,6,10);building(13,-23,12,8,11);building(-15,-48,13,7,12);building(12,-50,14,9,12);building(0,-72,18,8,8);
-// Three separate village districts with different house sizes and street blocks.
-function addVillage(z,offset=0){
- const homes=[[-55,z-8,9,5.2,8],[-82,z-12,11,6,9],[-55,z+18,12,6,10],[-84,z+24,9,5,8],[55,z-7,10,5.5,9],[82,z-14,12,6.5,10],[56,z+18,9,5,8],[84,z+24,11,6,9]];
- homes.forEach(([x,zz,w,h,d],i)=>building(x+offset,zz,w,h,d));
-}
-addVillage(-112,0);addVillage(-172,0);addVillage(-232,0);
 // Distinctive luxury villa inspired by the user's reference photo.
 function luxuryVilla(x,z){
  const ivory=mat(0xf0eee5),trim=mat(0xd8d4c8),roofWhite=mat(0xf8f7f0),window=new THREE.MeshStandardMaterial({color:0x244d5a,metalness:.22,roughness:.2});
@@ -174,29 +166,6 @@ const beach=new THREE.Mesh(new THREE.PlaneGeometry(5,68),mat(0xd8c69a));beach.ro
 box(2.2,.22,13,mat(0x76543a),40,.35,-24,false);
 for(let j=0;j<5;j++){box(.16,.8,.16,mat(0x5d432e),39.2+j*.4,.75,-30,false);box(.16,.8,.16,mat(0x5d432e),41+j*.4,.75,-30,false)}
 
-// Elevated metro line, station and a moving passenger train.
-const rail=mat(0x34383a,.55,.65),railSleeper=mat(0x625b50),stationMat=mat(0xc9d0c9),trainPaint=mat(0x254d62,.38,.35),trainGlass=new THREE.MeshStandardMaterial({color:0x9bc5d1,metalness:.25,roughness:.18});
-box(9,.55,285,mat(0x77766c),0,4.6,-145,false);
-for(let z=-282;z<-5;z+=2.4){box(9.4,.12,.22,railSleeper,0,4.95,z,false)}
-for(const x of [-2.6,2.6]){box(.18,.18,285,rail,x,5.08,-145,false);for(let z=-280;z<-5;z-=12){box(.35,4.5,.35,mat(0x74766e),x,2.3,z,false)}}
-box(17,.45,28,stationMat,0,5.5,-132,false);box(17,.2,28,mat(0x536c70),0,8.3,-132,false);
-for(let z=-143;z<=-121;z+=4){box(.15,2.4,.15,mat(0xe4e5df),-7.8,6.8,z,false);box(.15,2.4,.15,mat(0xe4e5df),7.8,6.8,z,false)}
-metroTrain=new THREE.Group();scene.add(metroTrain);
-const trainBody=new THREE.Mesh(new THREE.BoxGeometry(4.2,3.2,22),trainPaint);trainBody.position.y=7.1;metroTrain.add(trainBody);
-const trainRoof=new THREE.Mesh(new THREE.BoxGeometry(4.05,.22,21.7),mat(0xd5d8d5));trainRoof.position.y=8.82;metroTrain.add(trainRoof);
-for(const side of [-1,1])for(let z=-8;z<=8;z+=4){const win=new THREE.Mesh(new THREE.BoxGeometry(.06,1.25,2.7),trainGlass);win.position.set(side*2.13,7.35,z);metroTrain.add(win)}
-for(const z of [-7,7]){const light=new THREE.Mesh(new THREE.BoxGeometry(2,.25,.12),mat(0xf3e9bd));light.position.set(0,7,-11.05*Math.sign(z));metroTrain.add(light)}
-metroTrain.position.set(0,0,-35);
-// Flying helicopter with animated main and tail rotors.
-helicopter=new THREE.Group();scene.add(helicopter);helicopter.position.set(-32,25,-55);
-const heliBody=new THREE.Mesh(new THREE.SphereGeometry(2.5,20,14),mat(0x46594b,.48,.25));heliBody.scale.set(1,0.72,1.55);helicopter.add(heliBody);
-const heliNose=new THREE.Mesh(new THREE.SphereGeometry(1.55,16,12),new THREE.MeshStandardMaterial({color:0x8baeb3,metalness:.3,roughness:.2}));heliNose.scale.set(1,.72,.75);heliNose.position.set(0,.05,-2.5);helicopter.add(heliNose);
-const tailBoom=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,7,10),mat(0x405345));tailBoom.rotation.x=Math.PI/2;tailBoom.position.set(0,.25,5);helicopter.add(tailBoom);
-const fin=new THREE.Mesh(new THREE.BoxGeometry(.18,1.8,.9),mat(0x405345));fin.position.set(0,1,8.2);helicopter.add(fin);
-heliRotor=new THREE.Group();heliRotor.position.y=2;helicopter.add(heliRotor);
-for(let i=0;i<4;i++){const blade=new THREE.Mesh(new THREE.BoxGeometry(.24,.08,8.5),mat(0x202725,.5,.4));blade.rotation.y=i*Math.PI/2;heliRotor.add(blade)}
-const tailRotor=new THREE.Mesh(new THREE.BoxGeometry(2.3,.12,.12),mat(0x202725));tailRotor.position.set(0,1,8.3);helicopter.add(tailRotor);
-for(const x of [-1.5,1.5]){const skid=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5,8),mat(0x252c29));skid.rotation.z=Math.PI/2;skid.position.set(0,-1.7,0);helicopter.add(skid)}
 // Road lanes are kept completely clear: no barricades or props in the driving corridor.
 // fences, crates, barrels, parked military vehicle
 // Removed roadside fences from both road corridors so streets stay unobstructed.
@@ -342,8 +311,6 @@ function update(dt){
  }
  if(keys.interact){keys.interact=false;doInteract()}
  for(const d of doors){const target=d.open?-Math.PI/2:0;d.angle+=(target-d.angle)*Math.min(1,dt*4.5);d.hinge.rotation.y=d.angle;}
-  if(heliRotor){heliRotor.rotation.y+=dt*18;helicopter.position.x=-32+Math.sin(performance.now()*.00012)*48;helicopter.position.z=-75+Math.cos(performance.now()*.00008)*32;helicopter.rotation.y=Math.sin(performance.now()*.00012)*.35;}
-  if(metroTrain){metroTrain.position.z=-35-((performance.now()*.012)%220);}
 }
 function animate(){if(!running)return;try{const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera);requestAnimationFrame(animate)}catch(err){running=false;console.error('WAR-ZONE runtime error:',err);$('err').textContent='Game error: '+(err?.message||err);$('err').style.display='block'}}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.up.set(0,1,0);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);camera.rotation.z=0}
