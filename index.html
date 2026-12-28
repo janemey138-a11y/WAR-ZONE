@@ -138,7 +138,7 @@ for(let i=0;i<14;i++){let x=(Math.random()-.5)*34,z=-Math.random()*62;let trunk=
  // Developer billboard: user's portrait and bilingual Pashto/English credit.
  function developerBillboard(){
   // Roadside freestanding billboard, set back from the buildings.
-  const g=new THREE.Group();g.position.set(10.5,0,-12);g.rotation.y=-0.42;scene.add(g);
+  const g=new THREE.Group();g.position.set(-13,0,-7);g.rotation.y=0.42;scene.add(g);
   const steel=mat(0x252a2d,.72,.32),edge=mat(0x080b0d,.35,.4);
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,6.4,16),steel);pole.position.set(0,3.2,0);pole.castShadow=true;g.add(pole);
   const base=new THREE.Mesh(new THREE.CylinderGeometry(.85,1.05,.28,20),mat(0x66645e));base.position.y=.14;g.add(base);
