@@ -15,13 +15,13 @@ let scene,camera,renderer,clock,player,bots=[],keys={},running=false,hp=100,ammo
 const raycaster=new THREE.Raycaster(),center=new THREE.Vector2(0,0),enemyMeshes=[],worldColliders=[];
 function mat(color,rough=.9,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(w,h,d,m,x,y,z,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(collide)worldColliders.push(new THREE.Box3().setFromObject(o));return o}
-function texture(color,seed=1){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=color;x.fillRect(0,0,128,128);let n=seed;for(let i=0;i<2600;i++){n=(n*1664525+1013904223)>>>0;let v=n%70;x.fillStyle='rgba(0,0,0,'+(v/650)+')';x.fillRect(n%128,(n>>>8)%128,1+(n%3),1+(n%3))}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return new THREE.MeshStandardMaterial({map:t,roughness:1})}
-function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb8c1);scene.fog=new THREE.Fog(0x9eb8c1,28,95);camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,150);camera.position.set(0,1.7,8);camera.rotation.order='YXZ';renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.insertBefore(renderer.domElement,$('hud'));clock=new THREE.Clock();
-scene.add(new THREE.HemisphereLight(0xdceeff,0x4a503a,2.0));const sun=new THREE.DirectionalLight(0xffe3bd,3.2);sun.position.set(-18,32,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
+function texture(color,seed=1){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=color;x.fillRect(0,0,128,128);let n=seed;for(let i=0;i<2600;i++){n=(n*1664525+1013904223)>>>0;let v=n%70;x.fillStyle='rgba(0,0,0,'+(v/650)+')';x.fillRect(n%128,(n>>>8)%128,1+(n%3),1+(n%3))}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return new THREE.MeshStandardMaterial({map:t,roughness:1})}
+function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb8c1);scene.fog=new THREE.Fog(0xaabfc5,42,125);camera=new THREE.PerspectiveCamera(84,innerWidth/innerHeight,.1,180);camera.position.set(0,1.7,8);camera.rotation.order='YXZ';renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.insertBefore(renderer.domElement,$('hud'));clock=new THREE.Clock();
+scene.add(new THREE.HemisphereLight(0xe8f4ff,0x77745d,2.8));const sun=new THREE.DirectionalLight(0xffedcf,4.2);sun.position.set(-18,32,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),texture('#626b50',4));ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
-const road=box(10,.035,95,mat(0x454943),0,.02,-18,false);road.rotation.y=0;
+const road=box(14,.035,110,mat(0x555b50),0,.02,-22,false);road.rotation.y=0;
 for(let i=0;i<24;i++){box(.16,.04,2.5,mat(0xc7b98c),0,.05,-55+i*3.5,false)}
-const concrete=texture('#c5c0ae',7),brick=texture('#c9a77d',9),doorTexture=texture('#254b5c',11),roof=mat(0x424a47),dark=mat(0x28312e),glass= new THREE.MeshStandardMaterial({color:0x45616b,metalness:.35,roughness:.25});
+const concrete=texture('#ded8c5',7),brick=texture('#d7b98c',9),doorTexture=texture('#28617a',11),roof=mat(0x59645d),dark=mat(0x38443d),glass= new THREE.MeshStandardMaterial({color:0x8fc1d0,metalness:.18,roughness:.22});
 function building(x,z,w,h,d){
 const t=.32,doorW=1.35,doorH=2.35,front=z+d/2;
 // Open building shell: separate walls leave a real doorway and walkable interior.
@@ -33,12 +33,12 @@ box(sideW,h,.35,brick,x-(doorW/2+sideW/2),h/2,front,true);
 box(sideW,h,.35,brick,x+(doorW/2+sideW/2),h/2,front,true);
 box(doorW,h-doorH,.35,brick,x,h-(h-doorH)/2,front,true);
 // High-contrast doorway surround, stone jambs and a clear threshold.
-const frameMat=mat(0xf0d7ad,.82),frameDark=mat(0x183440,.75);
+const frameMat=mat(0xffe6ad,.72),frameDark=mat(0x173d4d,.65);
 box(.18,doorH+.18,.48,frameMat,x-doorW/2-.1,doorH/2,front+.02,false);
 box(.18,doorH+.18,.48,frameMat,x+doorW/2+.1,doorH/2,front+.02,false);
 box(doorW+.38,.2,.48,frameMat,x,doorH+.08,front+.02,false);
-box(doorW+.12,.12,.52,frameDark,x,.08,front+.02,false);
-box(doorW+.25,.15,.5,roof,x,h+.08,z,false);
+box(doorW+.12,.12,.52,mat(0xf6d28e),x,.08,front+.02,false);
+box(doorW+.25,.15,.5,mat(0x8a7658),x,h+.08,z,false);
 for(let xx=-w/2+1;xx<w/2-.5;xx+=2.2){box(.95,1.25,.08,glass,x+xx,h*.62,z-d/2-.05,false);box(.12,1.4,.12,dark,x+xx-.52,h*.62,z-d/2-.08,false);box(.12,1.4,.12,dark,x+xx+.52,h*.62,z-d/2-.08,false)}
 const hinge=new THREE.Group();hinge.position.set(x-doorW/2,0,front+.03);scene.add(hinge);
 const panel=new THREE.Mesh(new THREE.BoxGeometry(doorW,doorH,.13),doorTexture);panel.position.set(doorW/2,doorH/2,0);panel.castShadow=true;panel.receiveShadow=true;hinge.add(panel);
