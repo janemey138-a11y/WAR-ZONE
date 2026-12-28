@@ -139,15 +139,39 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
  box(14,.045,220,asphalt,0,.045,-180,false);
  for(let z=-76;z>-286;z-=7){box(.2,.035,3.2,yellowRoad,0,.08,z,false)}
  // Cross streets and village access roads, with bright yellow centre markings.
- const crossRoadZ=[-91,-119,-147,-175,-203,-231,-259,-281];
+ // California-style city grid: wide boulevards, parallel avenues and marked junctions.
+ const crossRoadZ=[-80,-130,-180,-230,-280];
  for(const z of crossRoadZ){
-   box(150,.045,7,asphalt,0,.045,z,false);
-   for(let x=-72;x<73;x+=8)box(3.4,.035,.18,yellowRoad,x,.08,z,false);
+   box(150,.05,10,asphalt,0,.05,z,false);
+   // Double yellow centre line and white lane separators.
+   box(150,.035,.2,yellowRoad,0,.09,z,false);
+   for(let x=-72;x<73;x+=8)box(3.2,.025,.12,mat(0xf0eee5),x,.09,z-3.1,false);
+   for(let x=-72;x<73;x+=8)box(3.2,.025,.12,mat(0xf0eee5),x,.09,z+3.1,false);
+   // Sidewalks on both sides of every boulevard.
+   for(const s of [-1,1])box(150,.09,1.8,roadEdge,0,.1,z+s*6.1,false);
  }
- const sideRoadX=[-68,-42,-14,14,42,68];
+ const sideRoadX=[-75,-25,25,75];
  for(const x of sideRoadX){
-   box(7,.045,220,asphalt,x,.045,-180,false);
-   for(let z=-76;z>-286;z-=8)box(.18,.035,3.4,yellowRoad,x,.08,z,false);
+   box(10,.05,220,asphalt,x,.05,-180,false);
+   box(.2,.035,220,yellowRoad,x,.09,-180,false);
+   for(let z=-76;z>-286;z-=8){
+     box(.12,.025,3.2,mat(0xf0eee5),x-3.1,.09,z,false);
+     box(.12,.025,3.2,mat(0xf0eee5),x+3.1,.09,z,false);
+   }
+   for(const s of [-1,1])box(1.8,.09,220,roadEdge,x+s*6.1,.1,-180,false);
+ }
+ // Crosswalk stripes at every major intersection.
+ for(const x of sideRoadX)for(const z of crossRoadZ){
+   for(let k=-4;k<=4;k++)box(.55,.03,.18,mat(0xf4f1e8),x+k*.72,.11,z-6.2,false);
+   for(let k=-4;k<=4;k++)box(.18,.03,.55,mat(0xf4f1e8),x-6.2,.11,z+k*.72,false);
+ }
+ // Street lamps along the boulevards, a familiar California city detail.
+ const lampMetal=mat(0x303b3d),lampGlow=mat(0xffe8a8);
+ for(const z of crossRoadZ)for(const x of [-66,-36,36,66]){
+   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,4.8,8),lampMetal);
+   pole.position.set(x,2.5,z+8);scene.add(pole);
+   const head=new THREE.Mesh(new THREE.BoxGeometry(.75,.14,.25),lampGlow);
+   head.position.set(x,4.9,z+8);scene.add(head);
  }
  // 66 additional homes + the 7 existing homes = exactly 73 houses.
  const villageWalls=[0xc9a77b,0xd9c8a7,0xb98d63,0xd2bda0,0xc2b9a5,0xd8c3a2];
@@ -178,12 +202,12 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
    // Small yard boundary marks the separate home plot without blocking the street.
    box(w+.9,.35,.12,mat(0x9b927e),x,.18,front+2.1,false);
  }
- const villages=[[-42,-105],[42,-105],[-42,-155],[42,-155],[-42,-205],[42,-205]];
+ const villages=[[-50,-105],[50,-105],[-50,-155],[50,-155],[-50,-205],[50,-205]];
  let homeNo=0;
  for(let v=0;v<villages.length;v++){
    const [cx,cz]=villages[v];
    // Each village has 11 differently shaped/coloured houses around its own lanes.
-   const offsets=[[-8,-8],[0,-8],[8,-8],[-8,0],[0,0],[8,0],[-8,8],[0,8],[8,8],[-8,16],[8,16]];
+   const offsets=[[-10,-10],[0,-10],[10,-10],[-10,0],[0,0],[10,0],[-10,10],[0,10],[10,10],[-10,20],[10,20]];
    for(const [dx,dz] of offsets){villageHome(cx+dx,cz+dz,homeNo++);}
    // Village name marker / central square.
    const square=new THREE.Mesh(new THREE.PlaneGeometry(7,7),mat(0x9c987e));square.rotation.x=-Math.PI/2;square.position.set(cx,.025,cz+24);scene.add(square);
