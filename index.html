@@ -11,7 +11,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[];
+let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[];\nlet basementY=-5.2,basementX=-40,basementZ=-185,fenceZ=-175.8,h55x=-40;
 const worldColliders=[];
 function mat(color,rough=.9,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(w,h,d,m,x,y,z,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(collide)worldColliders.push(new THREE.Box3().setFromObject(o));return o}
@@ -224,7 +224,7 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
  }
 
  // Large fenced yard for house 55, with a working front gate and a dog inside.
- const h55x=-40,fenceZ=-175.8,fenceBack=-194.5,fenceSide=6.2;
+ const fenceBack=-194.5,fenceSide=6.2;
  const fenceMat=mat(0x4b514e),fenceTop=mat(0x747c78),gateWood=mat(0x59402c);
  box(13,1.8,.22,fenceMat,h55x,.9,fenceBack,true);
  box(.22,1.8,18.7,fenceMat,h55x-fenceSide,.9,(fenceBack+fenceZ)/2,true);
@@ -241,7 +241,7 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
  for(let gx=.35;gx<2.5;gx+=.45){const bar=new THREE.Mesh(new THREE.BoxGeometry(.07,1.72,.2),fenceTop);bar.position.set(gx,.86,0);gateHinge.add(bar)}
  doors.push({hinge:gateHinge,open:false,angle:0,x:h55x,z:fenceZ,isGate:true});
  // Large underground hacker-style basement beneath house 55.
- const basementY=-5.2,basementX=h55x,basementZ=-185;
+ basementX=h55x;
  const bunkerFloor=mat(0x343b40),bunkerWall=mat(0x252d34),bunkerMetal=mat(0x58636a),screenGlow=mat(0x123f52,.25,.3);
  // Underground room and reinforced walls, all below the original house.
  box(13,.35,13,bunkerFloor,basementX,basementY,basementZ,false);
