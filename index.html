@@ -12,7 +12,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[];
+let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[],car;
 let basementY=-5.2,basementX=60,basementZ=-185,fenceZ=-175.8,h55x=60;
 const worldColliders=[];
 function mat(color,rough=.9,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
@@ -289,7 +289,7 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
 for(let side of [-1,1]){for(let z=-3;z>-53;z-=5){box(.12,1.5,4,mat(0x657064),side*23,.75,z,false);for(let y=0;y<3;y++)box(.1,.1,4,mat(0x879080),side*23,.25+y*.5,z,false)}}
 const olive=mat(0x46533a),rubber=mat(0x161a18),metal=mat(0x303a3c,.55,.55);box(5,1.25,8,olive,7,.8,-23);box(4.4,.9,4.2,olive,7,1.75,-23);for(let x of [5,9])for(let z of [-26,-20]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,.35,16),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.55,z);wheel.castShadow=true;scene.add(wheel)}
  // New parked civilian car added without changing the map layout.
- const car=new THREE.Group(),carBody=mat(0x173f69,.38,.48),carTrim=mat(0x151a1e,.55,.35),carGlass=new THREE.MeshStandardMaterial({color:0x8fc4d2,metalness:.15,roughness:.18,transparent:true,opacity:.24,depthWrite:false}),carLight=mat(0xffe4a1,.3,.2),carRed=mat(0xc51e24,.35,.25);
+ car=new THREE.Group();const carBody=mat(0x173f69,.38,.48),carTrim=mat(0x151a1e,.55,.35),carGlass=new THREE.MeshStandardMaterial({color:0x8fc4d2,metalness:.15,roughness:.18,transparent:true,opacity:.24,depthWrite:false}),carLight=mat(0xffe4a1,.3,.2),carRed=mat(0xc51e24,.35,.25);
  function carBox(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;car.add(o)}
  carBox(2.25,.72,4.5,carBody,0,.92,0);carBox(1.92,.78,2.35,carBody,0,1.62,-.12);
  carBox(1.78,.56,.045,carGlass,0,1.67,-1.31);carBox(1.78,.56,.045,carGlass,0,1.67,1.06);
