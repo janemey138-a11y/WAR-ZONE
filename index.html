@@ -21,32 +21,41 @@ scene.add(new THREE.HemisphereLight(0xe8f4ff,0x77745d,2.8));const sun=new THREE.
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),texture('#626b50',4));ground.rotation.x=-Math.PI/2;ground.position.y=0;ground.receiveShadow=true;scene.add(ground);
 const road=box(14,.035,110,mat(0x555b50),0,.02,-22,false);road.rotation.y=0;
 for(let i=0;i<24;i++){box(.16,.04,2.5,mat(0xc7b98c),0,.05,-55+i*3.5,false)}
-const concrete=texture('#ded8c5',7),brick=texture('#d7b98c',9),doorTexture=texture('#28617a',11),roof=mat(0x59645d),dark=mat(0x38443d),glass= new THREE.MeshStandardMaterial({color:0x8fc1d0,metalness:.18,roughness:.22});
+const concrete=texture('#c9c2ae',7),brick=texture('#c9a77b',9),cream=texture('#d9c8a7',13),sand=texture('#b98d63',17),doorTexture=texture('#573322',11),roof=mat(0x8f3e2d),roofEdge=mat(0x642b23),dark=mat(0x38443d),glass=new THREE.MeshStandardMaterial({color:0x8fc1d0,metalness:.18,roughness:.22});
 function building(x,z,w,h,d){
-const t=.32,doorW=1.35,doorH=2.35,front=z+d/2;
+const t=.32,doorW=1.55,doorH=2.45,front=z+d/2;
+const wallMat=(Math.abs(x/3)%3<1)?brick:((Math.abs(x/3)%3<2)?cream:sand);
 // Open building shell: separate walls leave a real doorway and walkable interior.
 box(w-.3,.18,d-.3,mat(0x625e50),x,.08,z,false);
-box(w,h,.35,brick,x,h/2,z-d/2,true);
-box(.35,h,d,brick,x-w/2+.17,h/2,z,true);box(.35,h,d,brick,x+w/2-.17,h/2,z,true);
+box(w,h,.35,wallMat,x,h/2,z-d/2,true);
+box(.35,h,d,wallMat,x-w/2+.17,h/2,z,true);box(.35,h,d,wallMat,x+w/2-.17,h/2,z,true);
 const sideW=(w-doorW)/2;
-box(sideW,h,.35,brick,x-(doorW/2+sideW/2),h/2,front,true);
-box(sideW,h,.35,brick,x+(doorW/2+sideW/2),h/2,front,true);
-box(doorW,h-doorH,.35,brick,x,h-(h-doorH)/2,front,true);
+box(sideW,h,.35,wallMat,x-(doorW/2+sideW/2),h/2,front,true);
+box(sideW,h,.35,wallMat,x+(doorW/2+sideW/2),h/2,front,true);
+box(doorW,h-doorH,.35,wallMat,x,h-(h-doorH)/2,front,true);
 // High-contrast doorway surround, stone jambs and a clear threshold.
-const frameMat=mat(0xffe6ad,.72),frameDark=mat(0x173d4d,.65);
+const frameMat=mat(0xf3dfb9,.72),frameDark=mat(0x573322,.65);
 box(.18,doorH+.18,.48,frameMat,x-doorW/2-.1,doorH/2,front+.02,false);
 box(.18,doorH+.18,.48,frameMat,x+doorW/2+.1,doorH/2,front+.02,false);
 box(doorW+.38,.2,.48,frameMat,x,doorH+.08,front+.02,false);
 box(doorW+.12,.12,.52,mat(0xf6d28e),x,.08,front+.02,false);
 box(doorW+.25,.15,.5,mat(0x8a7658),x,h+.08,z,false);
+// Traditional Turkish red-tile pitched roof with visible eaves and ridge.
+const roofL=new THREE.Mesh(new THREE.BoxGeometry(w/2+0.7,.22,d+0.9),roof);roofL.position.set(x-w/4,h+.42,z);roofL.rotation.z=-.32;roofL.castShadow=true;roofL.receiveShadow=true;scene.add(roofL);
+const roofR=new THREE.Mesh(new THREE.BoxGeometry(w/2+0.7,.22,d+0.9),roof);roofR.position.set(x+w/4,h+.42,z);roofR.rotation.z=.32;roofR.castShadow=true;roofR.receiveShadow=true;scene.add(roofR);
+box(w+.7,.18,.28,roofEdge,x,h+.18,front+.12,false);
+// Bright stone steps and a contrasting wooden door surround.
+box(doorW+.8,.16,.8,mat(0xb9a17b),x,.08,front+.48,false);
+box(doorW+.5,.12,.35,mat(0x8c765a),x,.2,front+.32,false);
 for(let xx=-w/2+1;xx<w/2-.5;xx+=2.2){box(.95,1.25,.08,glass,x+xx,h*.62,z-d/2-.05,false);box(.12,1.4,.12,dark,x+xx-.52,h*.62,z-d/2-.08,false);box(.12,1.4,.12,dark,x+xx+.52,h*.62,z-d/2-.08,false)}
 const hinge=new THREE.Group();hinge.position.set(x-doorW/2,0,front+.03);scene.add(hinge);
-const panel=new THREE.Mesh(new THREE.BoxGeometry(doorW,doorH,.13),doorTexture);panel.position.set(doorW/2,doorH/2,0);panel.castShadow=true;panel.receiveShadow=true;hinge.add(panel);
+const panel=new THREE.Mesh(new THREE.BoxGeometry(doorW,doorH,.16),doorTexture);panel.position.set(doorW/2,doorH/2,0);panel.castShadow=true;panel.receiveShadow=true;hinge.add(panel);
 const trim= new THREE.Mesh(new THREE.BoxGeometry(.08,doorH*.9,.18),mat(0x292a25,.55,.25));trim.position.set(doorW-.17,doorH/2,-.1);hinge.add(trim);
-const knob=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),mat(0xc39a48,.3,.75));knob.position.set(doorW-.2,1.05,-.13);hinge.add(knob);
+const knob=new THREE.Mesh(new THREE.SphereGeometry(.095,14,10),mat(0xe2b85d,.3,.75));knob.position.set(doorW-.2,1.05,-.16);hinge.add(knob);
+const doorPanelInset=new THREE.Mesh(new THREE.BoxGeometry(.82,1.45,.025),mat(0x70452d));doorPanelInset.position.set(doorW/2,1.45,-.095);hinge.add(doorPanelInset);
 doors.push({hinge,open:false,angle:0,x,z:front});
 }
-building(-12,-20,11,6,10);building(13,-25,12,8,11);building(-15,-43,13,7,12);building(15,-50,14,9,12);building(0,-70,18,8,12);
+building(0,-12,10,5.8,8);building(-12,-25,11,6,10);building(13,-30,12,8,11);building(-15,-43,13,7,12);building(15,-50,14,9,12);building(0,-70,18,8,12);
 for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.8,1.5,1.5,concrete,x,.75,z);box(1.86,.12,1.55,dark,x,1.52,z,false)}
 // fences, crates, barrels, parked military vehicle
 for(let side of [-1,1]){for(let z=-3;z>-53;z-=5){box(.12,1.5,4,mat(0x657064),side*23,.75,z,false);for(let y=0;y<3;y++)box(.1,.1,4,mat(0x879080),side*23,.25+y*.5,z,false)}}
