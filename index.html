@@ -13,7 +13,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
 let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[];
-let basementY=-5.2,basementX=-40,basementZ=-185,fenceZ=-175.8,h55x=-40;
+let basementY=-5.2,basementX=60,basementZ=-185,fenceZ=-175.8,h55x=60;
 const worldColliders=[];
 function mat(color,rough=.9,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(w,h,d,m,x,y,z,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(collide)worldColliders.push(new THREE.Box3().setFromObject(o));return o}
@@ -252,7 +252,11 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
  box(.35,3.8,13,bunkerWall,basementX-6.5,basementY+1.9,basementZ,false);
  box(.35,3.8,13,bunkerWall,basementX+6.5,basementY+1.9,basementZ,false);
  // Ceiling slab with a hatch located inside the house, not outside.
- box(13,.35,13,bunkerWall,basementX,basementY+3.95,basementZ,false);
+ // Split ceiling leaves an opening directly below the indoor floor hatch.
+ box(5.6,.35,13,bunkerWall,basementX-3.7,basementY+3.95,basementZ,false);
+ box(5.6,.35,13,bunkerWall,basementX+3.7,basementY+3.95,basementZ,false);
+ box(1.8,.35,5.6,bunkerWall,basementX,basementY+3.95,basementZ-3.7,false);
+ box(1.8,.35,5.6,bunkerWall,basementX,basementY+3.95,basementZ+3.7,false);
  const hatch=new THREE.Group();hatch.position.set(basementX,0,basementZ);
  const hatchDoor=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,1.55),gateWood);hatchDoor.position.set(0,.18,0);hatch.add(hatchDoor);scene.add(hatch);
  const hatchLabel=new THREE.Mesh(new THREE.BoxGeometry(1.1,.035,.12),bunkerMetal);hatchLabel.position.set(0,.255,.48);hatch.add(hatchLabel);
@@ -398,7 +402,7 @@ if(hits.length){const obj=hits[0].object;const bot=bots.find(b=>b.alive&&b.group
 const door=doors.find(d=>d.hinge.children.includes(obj));if(door)door.open=!door.open}
 updateHud()}
 function reload(){if(ammo<30&&reloadTimer<=0)reloadTimer=1.25}
-function update(dt){const turn=(keys.turnR?1:0)-(keys.turnL?1:0);player.yaw-=turn*2.0*dt;if(matchMedia('(pointer:coarse)').matches)player.pitch=0;camera.up.set(0,1,0);camera.rotation.set(0,player.yaw,0,'YXZ');let f=(keys.forward?1:0)-(keys.back?1:0),s=(keys.right?1:0)-(keys.left?1:0);let dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*moveSpeed*dt,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*moveSpeed*dt;if(!collides(player.x+dx,player.z))player.x+=dx;if(!collides(player.x,player.z+dz))player.z+=dz;camera.position.set(player.x,player.inBasement?basementY+1.65:1.7,player.z);if(keys.interact){keys.interact=false;if(player.inBasement){player.inBasement=false;player.x=basementX;player.z=basementZ+1.8}else if(Math.hypot(player.x-basementX,player.z-basementZ)<2.6){player.inBasement=true;player.x=basementX;player.z=basementZ; }else{let near=doors.find(d=>Math.hypot(player.x-d.x,player.z-d.z)<3.2);if(near)near.open=!near.open}}for(const d of doors){const target=d.open?-Math.PI/2:0;d.angle+=(target-d.angle)*Math.min(1,dt*4.5);d.hinge.rotation.y=d.angle;}}
+function update(dt){const turn=(keys.turnR?1:0)-(keys.turnL?1:0);player.yaw-=turn*2.0*dt;if(matchMedia('(pointer:coarse)').matches)player.pitch=0;camera.up.set(0,1,0);camera.rotation.set(0,player.yaw,0,'YXZ');let f=(keys.forward?1:0)-(keys.back?1:0),s=(keys.right?1:0)-(keys.left?1:0);let dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*moveSpeed*dt,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*moveSpeed*dt;if(!collides(player.x+dx,player.z))player.x+=dx;if(!collides(player.x,player.z+dz))player.z+=dz;camera.position.set(player.x,player.inBasement?basementY+1.65:1.7,player.z);if(keys.interact){keys.interact=false;if(player.inBasement){player.inBasement=false;player.x=basementX;player.z=basementZ;camera.position.set(player.x,1.7,player.z)}else if(Math.hypot(player.x-basementX,player.z-basementZ)<2.4){player.inBasement=true;player.x=basementX;player.z=basementZ;camera.position.set(player.x,basementY+1.65,player.z)}else{let near=doors.find(d=>Math.hypot(player.x-d.x,player.z-d.z)<3.2);if(near)near.open=!near.open}}for(const d of doors){const target=d.open?-Math.PI/2:0;d.angle+=(target-d.angle)*Math.min(1,dt*4.5);d.hinge.rotation.y=d.angle;}}
 function drawMiniMap(){
  const canvas=$('miniCanvas');if(!canvas||!player)return;
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
