@@ -189,6 +189,18 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
    box(gap,h-2.05,.24,wall,x,h-(h-2.05)/2,front,true);
    const g=new THREE.Group();g.position.set(x-gap/2,0,front+.14);scene.add(g);
    const door=new THREE.Mesh(new THREE.BoxGeometry(gap,2.05,.12),doorMat);door.position.set(gap/2,1.025,0);g.add(door);
+   // Small, readable house-number plaque directly above the front door.
+   const numberCanvas=document.createElement('canvas');numberCanvas.width=256;numberCanvas.height=128;
+   const numberCtx=numberCanvas.getContext('2d');
+   numberCtx.fillStyle='#26343a';numberCtx.fillRect(0,0,256,128);
+   numberCtx.strokeStyle='#e8d8ad';numberCtx.lineWidth=9;numberCtx.strokeRect(5,5,246,118);
+   numberCtx.fillStyle='#fff4d6';numberCtx.font='bold 88px Arial';numberCtx.textAlign='center';numberCtx.textBaseline='middle';
+   numberCtx.fillText(String(index+1).padStart(2,'0'),128,66);
+   const numberTexture=new THREE.CanvasTexture(numberCanvas);numberTexture.colorSpace=THREE.SRGBColorSpace;
+   const numberFrame=new THREE.Mesh(new THREE.BoxGeometry(.95,.48,.09),mat(0x3c3025));
+   numberFrame.position.set(x,2.48,front+.19);scene.add(numberFrame);
+   const numberPlate=new THREE.Mesh(new THREE.PlaneGeometry(.86,.39),new THREE.MeshBasicMaterial({map:numberTexture}));
+   numberPlate.position.set(x,2.48,front+.245);scene.add(numberPlate);
    const roofA=new THREE.Mesh(new THREE.BoxGeometry(w/2+.55,.18,d+.65),roofMat);roofA.position.set(x-w/4,h+.27,z);roofA.rotation.z=-.34;roofA.castShadow=true;scene.add(roofA);
    const roofB=new THREE.Mesh(new THREE.BoxGeometry(w/2+.55,.18,d+.65),roofMat);roofB.position.set(x+w/4,h+.27,z);roofB.rotation.z=.34;roofB.castShadow=true;scene.add(roofB);
    // Front windows and contrasting lintel.
