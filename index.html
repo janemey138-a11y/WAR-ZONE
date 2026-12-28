@@ -129,6 +129,66 @@ box(2.2,.22,13,mat(0x76543a),40,.35,-24,false);
 for(let j=0;j<5;j++){box(.16,.8,.16,mat(0x5d432e),39.2+j*.4,.75,-30,false);box(.16,.8,.16,mat(0x5d432e),41+j*.4,.75,-30,false)}
 
 for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.8,1.5,1.5,concrete,x,.75,z);box(1.86,.12,1.55,dark,x,1.52,z,false)}
+
+ // LARGE ADD-ON REGION: the original map above remains untouched.
+ // This extension adds a broad road network and six separated villages.
+ const extensionGround=new THREE.Mesh(new THREE.PlaneGeometry(150,220),texture('#626b50',31));
+ extensionGround.rotation.x=-Math.PI/2;extensionGround.position.set(0,-.018,-180);extensionGround.receiveShadow=true;scene.add(extensionGround);
+ const asphalt=mat(0x555a52),yellowRoad=mat(0xf1d84d),roadEdge=mat(0xbab7a8);
+ // Long connecting road continues the existing central road into the new area.
+ box(14,.045,220,asphalt,0,.045,-180,false);
+ for(let z=-76;z>-286;z-=7){box(.2,.035,3.2,yellowRoad,0,.08,z,false)}
+ // Cross streets and village access roads, with bright yellow centre markings.
+ const crossRoadZ=[-91,-119,-147,-175,-203,-231,-259,-281];
+ for(const z of crossRoadZ){
+   box(150,.045,7,asphalt,0,.045,z,false);
+   for(let x=-72;x<73;x+=8)box(3.4,.035,.18,yellowRoad,x,.08,z,false);
+ }
+ const sideRoadX=[-68,-42,-14,14,42,68];
+ for(const x of sideRoadX){
+   box(7,.045,220,asphalt,x,.045,-180,false);
+   for(let z=-76;z>-286;z-=8)box(.18,.035,3.4,yellowRoad,x,.08,z,false);
+ }
+ // 66 additional homes + the 7 existing homes = exactly 73 houses.
+ const villageWalls=[0xc9a77b,0xd9c8a7,0xb98d63,0xd2bda0,0xc2b9a5,0xd8c3a2];
+ const villageRoofs=[0x8f3e2d,0x59616b,0x78604a,0x9a4d35,0x6b5548,0x777b70];
+ function villageHome(x,z,index){
+   const w=5.2+(index%3)*.45,d=5.8+(index%2)*.55,h=3.4+(index%4)*.25;
+   const wall=mat(villageWalls[index%villageWalls.length]),roofMat=mat(villageRoofs[index%villageRoofs.length]);
+   const doorMat=mat(index%2?0x4b3023:0x66503a),winMat=new THREE.MeshStandardMaterial({color:index%3===0?0x83b7c7:0x9fc7ce,roughness:.25,metalness:.12});
+   // Four clear walls, front doorway, and a visibly pitched roof.
+   box(w-.2,.14,d-.2,mat(0x8b806c),x,.07,z,false);
+   box(w,h,.24,wall,x,h/2,z-d/2,true);
+   box(.24,h,d,wall,x-w/2+.12,h/2,z,true);
+   box(.24,h,d,wall,x+w/2-.12,h/2,z,true);
+   const gap=1.15,front=z+d/2,side=(w-gap)/2;
+   box(side,h,.24,wall,x-(gap/2+side/2),h/2,front,true);
+   box(side,h,.24,wall,x+(gap/2+side/2),h/2,front,true);
+   box(gap,h-2.05,.24,wall,x,h-(h-2.05)/2,front,true);
+   const g=new THREE.Group();g.position.set(x-gap/2,0,front+.14);scene.add(g);
+   const door=new THREE.Mesh(new THREE.BoxGeometry(gap,2.05,.12),doorMat);door.position.set(gap/2,1.025,0);g.add(door);
+   const roofA=new THREE.Mesh(new THREE.BoxGeometry(w/2+.55,.18,d+.65),roofMat);roofA.position.set(x-w/4,h+.27,z);roofA.rotation.z=-.34;roofA.castShadow=true;scene.add(roofA);
+   const roofB=new THREE.Mesh(new THREE.BoxGeometry(w/2+.55,.18,d+.65),roofMat);roofB.position.set(x+w/4,h+.27,z);roofB.rotation.z=.34;roofB.castShadow=true;scene.add(roofB);
+   // Front windows and contrasting lintel.
+   for(const sx of [-1,1]){
+     const win=new THREE.Mesh(new THREE.BoxGeometry(.85,1.05,.07),winMat);win.position.set(x+sx*1.55,2.05,front+.13);scene.add(win);
+     box(.95,.1,.12,mat(0xf0e2c8),x+sx*1.55,2.62,front+.16,false);
+   }
+   box(gap+.55,.13,.35,mat(0xe1d0ad),x,.08,front+.22,false);
+   // Small yard boundary marks the separate home plot without blocking the street.
+   box(w+.9,.35,.12,mat(0x9b927e),x,.18,front+2.1,false);
+ }
+ const villages=[[-42,-105],[42,-105],[-42,-155],[42,-155],[-42,-205],[42,-205]];
+ let homeNo=0;
+ for(let v=0;v<villages.length;v++){
+   const [cx,cz]=villages[v];
+   // Each village has 11 differently shaped/coloured houses around its own lanes.
+   const offsets=[[-8,-8],[0,-8],[8,-8],[-8,0],[0,0],[8,0],[-8,8],[0,8],[8,8],[-8,16],[8,16]];
+   for(const [dx,dz] of offsets){villageHome(cx+dx,cz+dz,homeNo++);}
+   // Village name marker / central square.
+   const square=new THREE.Mesh(new THREE.PlaneGeometry(7,7),mat(0x9c987e));square.rotation.x=-Math.PI/2;square.position.set(cx,.025,cz+24);scene.add(square);
+ }
+
 // fences, crates, barrels, parked military vehicle
 for(let side of [-1,1]){for(let z=-3;z>-53;z-=5){box(.12,1.5,4,mat(0x657064),side*23,.75,z,false);for(let y=0;y<3;y++)box(.1,.1,4,mat(0x879080),side*23,.25+y*.5,z,false)}}
 const olive=mat(0x46533a),rubber=mat(0x161a18),metal=mat(0x303a3c,.55,.55);box(5,1.25,8,olive,7,.8,-23);box(4.4,.9,4.2,olive,7,1.75,-23);for(let x of [5,9])for(let z of [-26,-20]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,.35,16),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.55,z);wheel.castShadow=true;scene.add(wheel)}
