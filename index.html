@@ -5,13 +5,15 @@
 #minimap{position:fixed;top:10px;right:10px;width:112px;height:112px;z-index:8;border:1px solid #8de4e8;border-radius:13px;background:linear-gradient(145deg,rgba(10,27,35,.94),rgba(8,14,22,.9));box-shadow:0 0 0 2px #07131b99,0 5px 18px #0009;overflow:hidden;pointer-events:none;backdrop-filter:blur(5px)}#minimap canvas{width:100%;height:100%;display:block}#minimap .maptag{position:absolute;left:6px;top:5px;padding:2px 5px;border-radius:4px;background:#102c38d9;border:1px solid #4b9ca5;color:#b9f8fa;font-size:8px;font-weight:900;letter-spacing:1.2px;text-shadow:0 1px 3px #000}@media(max-width:520px){#minimap{width:96px;height:96px;top:7px;right:7px}}
 @media(pointer:fine){.controls{opacity:.35}.controls:hover{opacity:1}.reload{opacity:.5}.reload:hover{opacity:1}}
 </style></head><body>
-<div id="minimap"><canvas id="miniCanvas" width="348" height="348"></canvas><span class="maptag">MAP</span></div>\n<div class="controls"><div class="pad"><span></span><button class="ctl" data-k="forward">▲</button><span></span><button class="ctl" data-k="left">◀</button><button class="ctl" data-k="back">▼</button><button class="ctl" data-k="right">▶</button></div><div class="turns"><button class="ctl" data-k="turnL">↶</button><button class="ctl" data-k="turnR">↷</button></div></div><button class="reload interact" id="interact">OPEN</button>
+<div id="minimap"><canvas id="miniCanvas" width="348" height="348"></canvas><span class="maptag">MAP</span></div>
+<div class="controls"><div class="pad"><span></span><button class="ctl" data-k="forward">▲</button><span></span><button class="ctl" data-k="left">◀</button><button class="ctl" data-k="back">▼</button><button class="ctl" data-k="right">▶</button></div><div class="turns"><button class="ctl" data-k="turnL">↶</button><button class="ctl" data-k="turnR">↷</button></div></div><button class="reload interact" id="interact">OPEN</button>
 <div class="overlay" id="menu"><div class="panel"><h1>WAR-ZONE</h1><p><b>REALISTIC 3D BATTLEFIELD</b><br>3D environment · Explore the map and buildings</p><p>Mobile: arrows to move, ↶ ↷ to turn, OPEN near a door.<br>Computer: WASD to move, mouse to look, E near doors to open. Combat is disabled while the map is being built.</p><button class="btn" id="start">START MISSION</button><p class="hint">Single-player · 3D WebGL</p></div></div>
 <div id="err">3D graphics could not start. Open this game in the latest Chrome or Safari with internet access, then refresh.</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[];\nlet basementY=-5.2,basementX=-40,basementZ=-185,fenceZ=-175.8,h55x=-40;
+let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[];
+let basementY=-5.2,basementX=-40,basementZ=-185,fenceZ=-175.8,h55x=-40;
 const worldColliders=[];
 function mat(color,rough=.9,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(w,h,d,m,x,y,z,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(collide)worldColliders.push(new THREE.Box3().setFromObject(o));return o}
