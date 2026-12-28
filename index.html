@@ -72,9 +72,44 @@ arm(-1);arm(1);
 weapon.position.set(.37,-.34,-.68);camera.add(weapon);scene.add(camera);
 weaponFlash=new THREE.PointLight(0xffb35c,0,4);weaponFlash.position.set(0,.03,-1.25);camera.add(weaponFlash);
 }
-function soldier(x,z){let group=new THREE.Group(),uniform=mat(0x46523d),vest=mat(0x343d34),skin=mat(0xb59a7a),helmet=mat(0x4a5743),boots=mat(0x202522);function p(geo,m,a,b,c){let o=new THREE.Mesh(geo,m);o.position.set(a,b,c);o.castShadow=true;group.add(o);return o}
-p(new THREE.CapsuleGeometry(.27,.68,4,8),uniform,0,1.05,0);p(new THREE.BoxGeometry(.58,.48,.27),vest,0,1.18,-.04);p(new THREE.SphereGeometry(.19,12,10),skin,0,1.72,0);p(new THREE.SphereGeometry(.22,12,8),helmet,0,1.86,0);p(new THREE.BoxGeometry(.5,.08,.3),helmet,0,1.75,-.03);p(new THREE.CylinderGeometry(.07,.09,.7,8),uniform,-.2,.37,0).rotation.z=-.08;p(new THREE.CylinderGeometry(.07,.09,.7,8),uniform,.2,.37,0).rotation.z=.08;p(new THREE.CapsuleGeometry(.09,.48,3,6),uniform,-.34,1.25,-.12).rotation.z=-.8;p(new THREE.CapsuleGeometry(.09,.48,3,6),uniform,.34,1.25,-.12).rotation.z=.8;p(new THREE.BoxGeometry(.1,.12,.45),boots,-.2,.12,0);p(new THREE.BoxGeometry(.1,.12,.45),boots,.2,.12,0);
-const gun=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.65),mat(0x171c1b,.4,.5));gun.position.set(.22,1.25,-.48);group.add(gun);group.position.set(x,0,z);scene.add(group);const bot={group,hp:2,alive:true,cool:1+Math.random()*2,home:new THREE.Vector3(x,0,z)};bots.push(bot);enemyMeshes.push(...group.children);return bot}
+function soldier(x,z){
+let group=new THREE.Group();
+const uniform=mat(0x596b43),vest=mat(0x303a31),skin=mat(0xb58c6b),helmet=mat(0x536346),boots=mat(0x202521),metal=mat(0x171d1b,.38,.65),pouch=mat(0x4a503b);
+function p(geo,m,a,b,c,rx=0,ry=0,rz=0){let o=new THREE.Mesh(geo,m);o.position.set(a,b,c);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;group.add(o);return o}
+function limb(x1,y1,z1,x2,y2,z2,r,m){let v=new THREE.Vector3(x2-x1,y2-y1,z2-z1),o=p(new THREE.CapsuleGeometry(r,Math.max(.05,v.length()-r*2),4,8),m,(x1+x2)/2,(y1+y2)/2,(z1+z2)/2);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o}
+// boots, legs, knee pads and articulated joints
+p(new THREE.BoxGeometry(.22,.18,.42),boots,-.17,.13,-.04);p(new THREE.BoxGeometry(.22,.18,.42),boots,.17,.13,-.04);
+limb(-.17,.22,0,-.19,.82,0,.115,uniform);limb(.17,.22,0,.19,.82,0,.115,uniform);
+p(new THREE.BoxGeometry(.23,.2,.12),vest,-.19,.55,-.11);p(new THREE.BoxGeometry(.23,.2,.12),vest,.19,.55,-.11);
+// torso, armor vest, shoulder plates and neck
+p(new THREE.CapsuleGeometry(.29,.58,5,12),uniform,0,1.17,0);
+p(new THREE.BoxGeometry(.62,.58,.3),vest,0,1.23,-.045);
+p(new THREE.BoxGeometry(.24,.25,.12),pouch,-.19,1.48,-.2);p(new THREE.BoxGeometry(.24,.25,.12),pouch,.19,1.48,-.2);
+for(let k=0;k<3;k++)p(new THREE.BoxGeometry(.13,.13,.07),pouch,-.18+k*.18,1.18,-.22);
+p(new THREE.BoxGeometry(.32,.4,.2),pouch,0,1.25,.2);
+p(new THREE.CylinderGeometry(.1,.11,.13,12),skin,0,1.57,0);
+// head, ears, helmet, brim and visor
+p(new THREE.SphereGeometry(.19,16,12),skin,0,1.75,-.015);
+p(new THREE.SphereGeometry(.215,16,12),helmet,0,1.88,.005);
+p(new THREE.BoxGeometry(.5,.065,.34),helmet,0,1.79,-.035);
+p(new THREE.BoxGeometry(.32,.07,.12),mat(0x202923),0,1.82,-.19);
+p(new THREE.SphereGeometry(.035,8,8),skin,-.195,1.75,-.005);p(new THREE.SphereGeometry(.035,8,8),skin,.195,1.75,-.005);
+// arms with shoulder, elbow and gloves; posed around rifle
+limb(-.32,1.43,0,-.43,1.12,-.25,.105,uniform);limb(.32,1.43,0,.39,1.2,-.37,.105,uniform);
+p(new THREE.SphereGeometry(.11,10,8),vest,-.43,1.12,-.25);p(new THREE.SphereGeometry(.11,10,8),vest,.39,1.2,-.37);
+limb(-.43,1.12,-.25,-.18,1.27,-.57,.085,uniform);limb(.39,1.2,-.37,.2,1.27,-.57,.085,uniform);
+p(new THREE.BoxGeometry(.16,.13,.16),boots,-.18,1.27,-.57);p(new THREE.BoxGeometry(.16,.13,.16),boots,.2,1.27,-.57);
+// rifle with stock, receiver, barrel, sight and magazine
+p(new THREE.BoxGeometry(.13,.13,.55),metal,.02,1.3,-.63);
+p(new THREE.BoxGeometry(.12,.11,.38),boots,.02,1.3,-.18);
+p(new THREE.CylinderGeometry(.027,.027,.72,10),metal,.02,1.32,-1.17,Math.PI/2);
+p(new THREE.BoxGeometry(.11,.25,.16),metal,.02,1.13,-.57);
+p(new THREE.BoxGeometry(.1,.08,.16),metal,.02,1.4,-.73);
+p(new THREE.BoxGeometry(.12,.22,.13),boots,.02,1.16,-.78);
+group.position.set(x,0,z);scene.add(group);
+const bot={group,hp:3,alive:true,cool:1+Math.random()*2,home:new THREE.Vector3(x,0,z)};
+bots.push(bot);enemyMeshes.push(...group.children);return bot
+}
 function spawnEnemies(){[[-3,-5],[3,-9],[-5,-14],[5,-17],[-2,-22],[2,-27]].forEach(([x,z])=>soldier(x,z))}
 function updateHud(){$('hp').textContent=Math.max(0,Math.ceil(hp));$('score').textContent=score;$('ammo').textContent=ammo;$('count').textContent=bots.filter(b=>b.alive).length}
 function collides(x,z){const pbox=new THREE.Box3(new THREE.Vector3(x-.35,.1,z-.35),new THREE.Vector3(x+.35,1.7,z+.35));return worldColliders.some(b=>pbox.intersectsBox(b))}
