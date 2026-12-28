@@ -137,28 +137,33 @@ for(let i=0;i<14;i++){let x=(Math.random()-.5)*34,z=-Math.random()*62;let trunk=
 
  // Developer billboard: user's portrait and bilingual Pashto/English credit.
  function developerBillboard(){
-  const frame=mat(0x4a3020),gold=mat(0xd6b45e,.35,.5),boardMat=mat(0x111d22);
-  const g=new THREE.Group();g.position.set(0,0,-25);scene.add(g);
-  box(12.8,.35,.45,frame,0,6.55,-25,false);box(12.8,.35,.45,frame,0,.55,-25,false);
-  box(.35,6.3,.45,frame,-6.2,3.55,-25,false);box(.35,6.3,.45,frame,6.2,3.55,-25,false);
-  const back=new THREE.Mesh(new THREE.PlaneGeometry(12.2,5.9),boardMat);back.position.set(0,3.55,-24.74);scene.add(back);
-  const border=new THREE.Mesh(new THREE.PlaneGeometry(11.9,5.65),new THREE.MeshBasicMaterial({color:0x20333a}));border.position.set(0,3.55,-24.70);scene.add(border);
-  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=600;
-  const ctx=canvas.getContext('2d');ctx.fillStyle='#10232b';ctx.fillRect(0,0,1200,600);
-  ctx.strokeStyle='#d7b76a';ctx.lineWidth=12;ctx.strokeRect(12,12,1176,576);
-  ctx.textAlign='center';ctx.direction='ltr';
-  ctx.fillStyle='#f5d78b';ctx.font='bold 82px Arial';ctx.fillText('WAR-ZONE',790,125);
-  ctx.fillStyle='#ffffff';ctx.direction='rtl';ctx.font='bold 54px Arial';
-  ctx.fillText('دا لوبه د جوړېدو په حال کې ده',790,245);
-  ctx.font='bold 48px Arial';ctx.fillText('د فریدالله محمدي له خوا',790,340);
-  ctx.fillStyle='#f5d78b';ctx.font='bold 44px Arial';ctx.fillText('افغانستان 🇦🇫',790,425);
-  ctx.direction='ltr';ctx.fillStyle='#c8d6d7';ctx.font='30px Arial';ctx.fillText('GAME IN DEVELOPMENT',790,510);
+  // Roadside freestanding billboard, set back from the buildings.
+  const g=new THREE.Group();g.position.set(10.5,0,-12);g.rotation.y=-0.42;scene.add(g);
+  const steel=mat(0x252a2d,.72,.32),edge=mat(0x080b0d,.35,.4);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,6.4,16),steel);pole.position.set(0,3.2,0);pole.castShadow=true;g.add(pole);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.85,1.05,.28,20),mat(0x66645e));base.position.y=.14;g.add(base);
+  const brace=new THREE.Mesh(new THREE.BoxGeometry(.55,1.25,.55),steel);brace.position.set(0,6.05,0);g.add(brace);
+  const board=new THREE.Mesh(new THREE.BoxGeometry(11.8,5.8,.38),edge);board.position.set(0,9.15,0);board.castShadow=true;g.add(board);
+  const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=800;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#080d13';ctx.fillRect(0,0,1600,800);
+  const grad=ctx.createLinearGradient(0,0,1600,800);grad.addColorStop(0,'#172c40');grad.addColorStop(.55,'#080d13');grad.addColorStop(1,'#101820');ctx.fillStyle=grad;ctx.fillRect(0,0,1600,800);
+  ctx.strokeStyle='#d6ad51';ctx.lineWidth=16;ctx.strokeRect(12,12,1576,776);
+  ctx.fillStyle='#d7b45f';ctx.fillRect(570,590,1000,8);
+  ctx.textAlign='center';ctx.direction='ltr';ctx.fillStyle='#f2f4f5';ctx.font='bold 112px Arial';ctx.fillText('WAR-ZONE',1080,175);
+  ctx.direction='rtl';ctx.fillStyle='#ffffff';ctx.font='bold 67px Arial';ctx.fillText('دا لوبه د جوړېدو په حال کې ده',1080,315);
+  ctx.fillStyle='#f1c64c';ctx.font='bold 63px Arial';ctx.fillText('د فریدالله محمدي له خوا',1080,435);
+  ctx.fillStyle='#ffffff';ctx.font='bold 58px Arial';ctx.fillText('افغانستان',1080,545);
+  ctx.direction='ltr';ctx.fillStyle='#111820';ctx.fillRect(580,650,990,105);
+  ctx.fillStyle='#f4c43e';ctx.font='bold 38px Arial';ctx.fillText('GAME IN DEVELOPMENT  •  AFGHANISTAN',1075,716);
   const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-  const textPlane=new THREE.Mesh(new THREE.PlaneGeometry(8.0,4.0),new THREE.MeshBasicMaterial({map:tex}));textPlane.position.set(1.75,3.55,-24.67);scene.add(textPlane);
+  const poster=new THREE.Mesh(new THREE.PlaneGeometry(11.35,5.55),new THREE.MeshBasicMaterial({map:tex}));poster.position.set(0,9.15,.215);g.add(poster);
   const portraitTex=new THREE.TextureLoader().load('./faridullah.jpg');portraitTex.colorSpace=THREE.SRGBColorSpace;
-  const portrait=new THREE.Mesh(new THREE.PlaneGeometry(3.25,4.0),new THREE.MeshBasicMaterial({map:portraitTex}));portrait.position.set(-4.0,3.55,-24.66);scene.add(portrait);
-  for(const x of [-5.95,5.95]){const post=new THREE.Mesh(new THREE.BoxGeometry(.32,4.2,.32),frame);post.position.set(x,2.5,-25);scene.add(post)}
-  const plaque=new THREE.Mesh(new THREE.BoxGeometry(13.5,.45,.65),gold);plaque.position.set(0,.22,-25);scene.add(plaque);
+  const portrait=new THREE.Mesh(new THREE.PlaneGeometry(3.15,4.65),new THREE.MeshBasicMaterial({map:portraitTex}));portrait.position.set(-3.75,9.12,.23);g.add(portrait);
+  // Floodlights mounted along the upper edge.
+  for(const x of [-4.3,0,4.3]){
+   const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.65,.12),steel);arm.position.set(x,12.25,-.05);arm.rotation.x=.28;g.add(arm);
+   const lamp=new THREE.Mesh(new THREE.BoxGeometry(.7,.16,.35),mat(0xe8dfc5,.1,.25));lamp.position.set(x,12.55,.12);g.add(lamp);
+  }
  }
  developerBillboard();
  
