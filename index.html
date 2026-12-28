@@ -404,17 +404,47 @@ updateHud()}
 function reload(){if(ammo<30&&reloadTimer<=0)reloadTimer=1.25}
 function update(dt){
  const turn=(keys.turnR?1:0)-(keys.turnL?1:0);
+ // Handle OPEN/E independently of movement so entry and exit always work.
+ if(keys.interact){
+   keys.interact=false;
+   if(player.inCar){
+     player.inCar=false;player.x=car.position.x+2.5;player.z=car.position.z;
+     camera.position.set(player.x,1.7,player.z);
+   }else if(player.inBasement){
+     player.inBasement=false;player.x=basementX;player.z=basementZ+1.9;
+     camera.position.set(player.x,1.7,player.z);
+   }else if(Math.hypot(player.x-basementX,player.z-basementZ)<4.8){
+     player.inBasement=true;player.x=basementX;player.z=basementZ;
+     camera.position.set(player.x,basementY+1.65,player.z);
+   }else if(Math.hypot(player.x-car.position.x,player.z-car.position.z)<4.2){
+     player.inCar=true;player.x=car.position.x;player.z=car.position.z;player.yaw=car.rotation.y;
+     camera.position.set(player.x,1.62,player.z);
+   }else{
+     const near=doors.find(d=>Math.hypot(player.x-d.x,player.z-d.z)<3.2);
+     if(near)near.open=!near.open;
+   }
+ }
  if(player.inCar){
    player.yaw-=turn*1.65*dt;
-   const throttle=(keys.forward?1:0)-(keys.back?1:0);
-   const speed=throttle*11.5*dt;
+   const throttle=(keys.forward?1:0)-(keys.back?1:0),speed=throttle*11.5*dt;
    const nx=car.position.x-Math.sin(player.yaw)*speed,nz=car.position.z-Math.cos(player.yaw)*speed;
    if(!collides(nx,nz)){car.position.x=nx;car.position.z=nz}
    car.rotation.y=player.yaw;player.x=car.position.x;player.z=car.position.z;
    camera.position.set(car.position.x,1.62,car.position.z);
    camera.rotation.set(0,player.yaw,0,'YXZ');
  }else{
- player.yaw-=turn*2.0*dt;if(matchMedia('(pointer:coarse)').matches)player.pitch=0;camera.up.set(0,1,0);camera.rotation.set(0,player.yaw,0,'YXZ');let f=(keys.forward?1:0)-(keys.back?1:0),s=(keys.right?1:0)-(keys.left?1:0);let dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*moveSpeed*dt,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*moveSpeed*dt;if(!collides(player.x+dx,player.z))player.x+=dx;if(!collides(player.x,player.z+dz))player.z+=dz;camera.position.set(player.x,player.inBasement?basementY+1.65:1.7,player.z);if(keys.interact){keys.interact=false;if(player.inCar){player.inCar=false;player.x=car.position.x+2.5;player.z=car.position.z;camera.position.set(player.x,1.7,player.z)}else if(Math.hypot(player.x-car.position.x,player.z-car.position.z)<4.2){player.inCar=true;player.x=car.position.x;player.z=car.position.z;player.yaw=car.rotation.y;camera.position.set(player.x,1.62,player.z)}else if(player.inBasement){player.inBasement=false;player.x=basementX;player.z=basementZ;camera.position.set(player.x,1.7,player.z)}else if(Math.hypot(player.x-basementX,player.z-basementZ)<2.4){player.inBasement=true;player.x=basementX;player.z=basementZ;camera.position.set(player.x,basementY+1.65,player.z)}else{let near=doors.find(d=>Math.hypot(player.x-d.x,player.z-d.z)<3.2);if(near)near.open=!near.open}}}for(const d of doors){const target=d.open?-Math.PI/2:0;d.angle+=(target-d.angle)*Math.min(1,dt*4.5);d.hinge.rotation.y=d.angle;}}
+   player.yaw-=turn*2.0*dt;
+   if(matchMedia('(pointer:coarse)').matches)player.pitch=0;
+   camera.up.set(0,1,0);camera.rotation.set(0,player.yaw,0,'YXZ');
+   let f=(keys.forward?1:0)-(keys.back?1:0),side=(keys.right?1:0)-(keys.left?1:0);
+   let dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*side)*moveSpeed*dt;
+   let dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*side)*moveSpeed*dt;
+   if(!collides(player.x+dx,player.z))player.x+=dx;
+   if(!collides(player.x,player.z+dz))player.z+=dz;
+   camera.position.set(player.x,player.inBasement?basementY+1.65:1.7,player.z);
+ }
+ for(const d of doors){const target=d.open?-Math.PI/2:0;d.angle+=(target-d.angle)*Math.min(1,dt*4.5);d.hinge.rotation.y=d.angle;}
+}
 function drawMiniMap(){
  const canvas=$('miniCanvas');if(!canvas||!player)return;
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
