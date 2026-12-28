@@ -240,6 +240,36 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
  const gatePanel=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.65,.16),gateWood);gatePanel.position.set(1.3,.85,0);gatePanel.castShadow=true;gateHinge.add(gatePanel);
  for(let gx=.35;gx<2.5;gx+=.45){const bar=new THREE.Mesh(new THREE.BoxGeometry(.07,1.72,.2),fenceTop);bar.position.set(gx,.86,0);gateHinge.add(bar)}
  doors.push({hinge:gateHinge,open:false,angle:0,x:h55x,z:fenceZ,isGate:true});
+ // Large underground hacker-style basement beneath house 55.
+ const basementY=-5.2,basementX=h55x,basementZ=-185;
+ const bunkerFloor=mat(0x343b40),bunkerWall=mat(0x252d34),bunkerMetal=mat(0x58636a),screenGlow=mat(0x123f52,.25,.3);
+ // Underground room and reinforced walls, all below the original house.
+ box(13,.35,13,bunkerFloor,basementX,basementY,basementZ,false);
+ box(13,3.8,.35,bunkerWall,basementX,basementY+1.9,basementZ-6.5,false);
+ box(13,3.8,.35,bunkerWall,basementX,basementY+1.9,basementZ+6.5,false);
+ box(.35,3.8,13,bunkerWall,basementX-6.5,basementY+1.9,basementZ,false);
+ box(.35,3.8,13,bunkerWall,basementX+6.5,basementY+1.9,basementZ,false);
+ // Ceiling slab with a hatch located inside the house, not outside.
+ box(13,.35,13,bunkerWall,basementX,basementY+3.95,basementZ,false);
+ const hatch=new THREE.Group();hatch.position.set(basementX,0,basementZ);
+ const hatchDoor=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,1.55),gateWood);hatchDoor.position.set(0,.18,0);hatch.add(hatchDoor);scene.add(hatch);
+ const hatchLabel=new THREE.Mesh(new THREE.BoxGeometry(1.1,.035,.12),bunkerMetal);hatchLabel.position.set(0,.255,.48);hatch.add(hatchLabel);
+ // Stairwell descends from the indoor hatch into the hidden room.
+ for(let s=0;s<9;s++){const step=new THREE.Mesh(new THREE.BoxGeometry(1.7,.18,.62),bunkerMetal);step.position.set(basementX,basementY+3.55-s*.38,basementZ+1.5+s*.55);scene.add(step)}
+ // Hacker workstation: multiple glowing monitors, desk, server racks and equipment.
+ box(5.8,.22,1.25,bunkerMetal,basementX,basementY+1.05,basementZ-4.5,false);
+ for(let m=0;m<3;m++){
+   box(1.45,1.0,.12,bunkerMetal,basementX-2+m*2,basementY+2.0,basementZ-5.05,false);
+   const monitor=new THREE.Mesh(new THREE.PlaneGeometry(1.28,.82),new THREE.MeshBasicMaterial({color:m===1?0x19a8c2:0x126b80}));monitor.position.set(basementX-2+m*2,basementY+2.02,basementZ-4.97);scene.add(monitor);
+ }
+ for(let rack=0;rack<2;rack++){
+   box(1.1,2.8,1.0,bunkerMetal,basementX-5.4+rack*10.8,basementY+1.7,basementZ,false);
+   for(let led=0;led<5;led++){const light=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.035),mat(led%2?0x31d5a0:0x35a8e8,.25));light.position.set(basementX-5.4+rack*10.8-.28+led*.14,basementY+2.4,basementZ-.52);scene.add(light)}
+ }
+ for(let x=-4;x<=4;x+=2)box(.12,.12,.12,screenGlow,basementX+x,basementY+3.65,basementZ+5.7,false);
+ // The hatch can be used only from inside house 55; OPEN toggles basement access.
+ player.inBasement=false;
+ player.basementEntry={x:basementX,z:basementZ};
  // Dog stays inside the fenced yard.
  const dog=new THREE.Group(),dogFur=mat(0x8b5b32),dogDark=mat(0x34251d);
  function dogPart(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;dog.add(o)}
@@ -359,7 +389,7 @@ if(hits.length){const obj=hits[0].object;const bot=bots.find(b=>b.alive&&b.group
 const door=doors.find(d=>d.hinge.children.includes(obj));if(door)door.open=!door.open}
 updateHud()}
 function reload(){if(ammo<30&&reloadTimer<=0)reloadTimer=1.25}
-function update(dt){const turn=(keys.turnR?1:0)-(keys.turnL?1:0);player.yaw-=turn*2.0*dt;if(matchMedia('(pointer:coarse)').matches)player.pitch=0;camera.up.set(0,1,0);camera.rotation.set(0,player.yaw,0,'YXZ');let f=(keys.forward?1:0)-(keys.back?1:0),s=(keys.right?1:0)-(keys.left?1:0);let dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*moveSpeed*dt,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*moveSpeed*dt;if(!collides(player.x+dx,player.z))player.x+=dx;if(!collides(player.x,player.z+dz))player.z+=dz;camera.position.set(player.x,1.7,player.z);if(keys.interact){keys.interact=false;let near=doors.find(d=>Math.hypot(player.x-d.x,player.z-d.z)<3.2);if(near)near.open=!near.open}for(const d of doors){const target=d.open?-Math.PI/2:0;d.angle+=(target-d.angle)*Math.min(1,dt*4.5);d.hinge.rotation.y=d.angle;}}
+function update(dt){const turn=(keys.turnR?1:0)-(keys.turnL?1:0);player.yaw-=turn*2.0*dt;if(matchMedia('(pointer:coarse)').matches)player.pitch=0;camera.up.set(0,1,0);camera.rotation.set(0,player.yaw,0,'YXZ');let f=(keys.forward?1:0)-(keys.back?1:0),s=(keys.right?1:0)-(keys.left?1:0);let dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*moveSpeed*dt,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*moveSpeed*dt;if(!collides(player.x+dx,player.z))player.x+=dx;if(!collides(player.x,player.z+dz))player.z+=dz;camera.position.set(player.x,player.inBasement?basementY+1.65:1.7,player.z);if(keys.interact){keys.interact=false;if(player.inBasement){player.inBasement=false;player.x=basementX;player.z=basementZ+1.8}else if(Math.hypot(player.x-basementX,player.z-basementZ)<2.6){player.inBasement=true;player.x=basementX;player.z=basementZ; }else{let near=doors.find(d=>Math.hypot(player.x-d.x,player.z-d.z)<3.2);if(near)near.open=!near.open}}for(const d of doors){const target=d.open?-Math.PI/2:0;d.angle+=(target-d.angle)*Math.min(1,dt*4.5);d.hinge.rotation.y=d.angle;}}
 function drawMiniMap(){
  const canvas=$('miniCanvas');if(!canvas||!player)return;
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
