@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17231d"><title>WAR-ZONE | Realistic 3D FPS</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17231d;color:#fff;font-family:Arial,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:7px;pointer-events:none}.stat{padding:8px 11px;border:1px solid #c2d4b888;border-radius:8px;background:#101a16cc;font-weight:bold;font-size:13px;text-shadow:0 1px 2px #000}.controls{position:fixed;left:14px;right:14px;bottom:16px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,46px);gap:5px}.ctl,.fire,.reload{pointer-events:auto;touch-action:none;color:#fff;background:#18251fe8;border:1px solid #d7e8bf99;border-radius:12px;font-size:20px;font-weight:bold}.fire{width:82px;height:82px;border-radius:50%;background:#a63d2e;border:2px solid #ffd0a9;font-size:15px}.turns{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:7px}.turns button{width:48px;height:48px;border-radius:50%}.reload{position:fixed;right:110px;bottom:31px;padding:13px 10px;font-size:13px}.interact{position:fixed;right:110px;bottom:82px;padding:11px 12px;font-size:13px}.overlay{position:fixed;inset:0;background:#07100deF;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center}.panel{width:min(440px,95vw);padding:26px;background:#1b2b22;border:1px solid #91a77d;border-radius:20px;box-shadow:0 15px 60px #0009}.panel h1{font-size:clamp(38px,10vw,60px);color:#d5eeae;letter-spacing:4px;margin:0}.panel p{line-height:1.5;color:#d5ded0}.btn{background:#b9e477;border:0;border-radius:12px;padding:14px 28px;font-size:18px;font-weight:900;color:#152015}.hide{display:none!important}.hint{font-size:12px;color:#aebda8}#crosshair{position:fixed;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none;z-index:4;opacity:.9}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#e9f2df;box-shadow:0 0 3px #000}#crosshair:before{left:10px;top:2px;width:2px;height:18px}#crosshair:after{left:2px;top:10px;width:18px;height:2px}#damage{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,transparent 38%,#b51f16aa 100%);transition:opacity .12s}#err{position:fixed;inset:0;background:#151b19;color:#fff;padding:28px;display:none;z-index:20;line-height:1.6}
-#minimap{position:fixed;top:12px;right:12px;width:174px;height:174px;z-index:8;border:2px solid #e5dfb2;border-radius:12px;background:#101812e8;box-shadow:0 3px 14px #0009;overflow:hidden;pointer-events:none}#minimap canvas{width:100%;height:100%;display:block}#minimap .maptag{position:absolute;left:6px;top:5px;font-size:10px;font-weight:800;letter-spacing:1px;color:#fff;text-shadow:0 1px 3px #000}@media(max-width:520px){#minimap{width:125px;height:125px;top:8px;right:8px}}
+#minimap{position:fixed;top:10px;right:10px;width:112px;height:112px;z-index:8;border:1px solid #8de4e8;border-radius:13px;background:linear-gradient(145deg,rgba(10,27,35,.94),rgba(8,14,22,.9));box-shadow:0 0 0 2px #07131b99,0 5px 18px #0009;overflow:hidden;pointer-events:none;backdrop-filter:blur(5px)}#minimap canvas{width:100%;height:100%;display:block}#minimap .maptag{position:absolute;left:6px;top:5px;padding:2px 5px;border-radius:4px;background:#102c38d9;border:1px solid #4b9ca5;color:#b9f8fa;font-size:8px;font-weight:900;letter-spacing:1.2px;text-shadow:0 1px 3px #000}@media(max-width:520px){#minimap{width:96px;height:96px;top:7px;right:7px}}
 @media(pointer:fine){.controls{opacity:.35}.controls:hover{opacity:1}.reload{opacity:.5}.reload:hover{opacity:1}}
 </style></head><body>
 <div id="minimap"><canvas id="miniCanvas" width="348" height="348"></canvas><span class="maptag">MAP</span></div>\n<div class="controls"><div class="pad"><span></span><button class="ctl" data-k="forward">▲</button><span></span><button class="ctl" data-k="left">◀</button><button class="ctl" data-k="back">▼</button><button class="ctl" data-k="right">▶</button></div><div class="turns"><button class="ctl" data-k="turnL">↶</button><button class="ctl" data-k="turnR">↷</button></div></div><button class="reload interact" id="interact">OPEN</button>
@@ -325,33 +325,47 @@ updateHud()}
 function reload(){if(ammo<30&&reloadTimer<=0)reloadTimer=1.25}
 function update(dt){const turn=(keys.turnR?1:0)-(keys.turnL?1:0);player.yaw-=turn*2.0*dt;if(matchMedia('(pointer:coarse)').matches)player.pitch=0;camera.up.set(0,1,0);camera.rotation.set(0,player.yaw,0,'YXZ');let f=(keys.forward?1:0)-(keys.back?1:0),s=(keys.right?1:0)-(keys.left?1:0);let dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*moveSpeed*dt,dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*moveSpeed*dt;if(!collides(player.x+dx,player.z))player.x+=dx;if(!collides(player.x,player.z+dz))player.z+=dz;camera.position.set(player.x,1.7,player.z);if(keys.interact){keys.interact=false;let near=doors.find(d=>Math.hypot(player.x-d.x,player.z-d.z)<3.2);if(near)near.open=!near.open}for(const d of doors){const target=d.open?-Math.PI/2:0;d.angle+=(target-d.angle)*Math.min(1,dt*4.5);d.hinge.rotation.y=d.angle;}}
 function drawMiniMap(){
- const canvas=$('miniCanvas');if(!canvas||!player)return;const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
- ctx.clearRect(0,0,W,H);ctx.fillStyle='#a7aa91';ctx.fillRect(0,0,W,H);
- // Whole-map overview: old central area at the top, new city grid and villages below.
- const px=x=>(x+78)/156*W, py=z=>(12-z)/322*H;
- ctx.strokeStyle='#f2d94a';ctx.lineWidth=7;
- // Existing central road.
- ctx.beginPath();ctx.moveTo(px(0),py(14));ctx.lineTo(px(0),py(-292));ctx.stroke();
- // New California-style avenues and cross streets.
- for(const x of [-75,-25,25,75]){ctx.beginPath();ctx.moveTo(px(x),py(-72));ctx.lineTo(px(x),py(-292));ctx.stroke()}
- for(const z of [-80,-130,-180,-230,-280]){ctx.beginPath();ctx.moveTo(px(-75),py(z));ctx.lineTo(px(75),py(z));ctx.stroke()}
- // Existing road-side structures and six village clusters.
- ctx.fillStyle='#6e6250';
+ const canvas=$('miniCanvas');if(!canvas||!player)return;
+ const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+ ctx.clearRect(0,0,W,H);
+ // Sleek tactical map background and subtle coordinate grid.
+ ctx.fillStyle='#172a2b';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(164,205,184,.13)';ctx.lineWidth=1;
+ for(let i=0;i<=W;i+=29){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}
+ for(let i=0;i<=H;i+=29){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(W,i);ctx.stroke()}
+ const px=x=>(x+78)/156*W,py=z=>(12-z)/322*H;
+ // Land blocks.
+ ctx.fillStyle='#405348';
+ for(let y=0;y<8;y++)for(let x=0;x<6;x++){
+   ctx.fillRect(px(-69+x*25),py(-87-y*27),17,11);
+ }
+ // Main yellow roads with dark borders.
+ ctx.lineCap='round';ctx.lineJoin='round';
+ function road(points,width){
+   ctx.beginPath();points.forEach(([x,z],i)=>i?ctx.lineTo(px(x),py(z)):ctx.moveTo(px(x),py(z)));
+   ctx.strokeStyle='#263b37';ctx.lineWidth=width+4;ctx.stroke();
+   ctx.strokeStyle='#f1d34b';ctx.lineWidth=width;ctx.stroke();
+ }
+ road([[0,14],[0,-292]],7);
+ for(const x of [-75,-25,25,75])road([[x,-72],[x,-292]],5);
+ for(const z of [-80,-130,-180,-230,-280])road([[-75,z],[75,z]],5);
+ // Old map structures and village house blocks.
+ ctx.fillStyle='#c9b58e';
  for(const [x,z] of [[0,-12],[-12,-25],[13,-30],[-15,-43],[15,-50],[0,-70],[31,-13],[-31,-21],[-43,-23]]){
    ctx.fillRect(px(x)-5,py(z)-4,10,8);
  }
- const villageCenters=[[-50,-105],[50,-105],[-50,-155],[50,-155],[-50,-205],[50,-205]];
- ctx.fillStyle='#e8d7b7';
- for(const [cx,cz] of villageCenters){
-   for(const [dx,dz] of [[-10,-10],[0,-10],[10,-10],[-10,0],[0,0],[10,0],[-10,10],[0,10],[10,10],[-10,20],[10,20]]){
-     ctx.fillRect(px(cx+dx)-3,py(cz+dz)-3,6,6);
-   }
- }
- // Player position and facing direction.
- const x=px(player.x),y=py(player.z);
- ctx.fillStyle='#16d8ff';ctx.strokeStyle='#082d39';ctx.lineWidth=3;
- ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-Math.sin(player.yaw)*19,y-Math.cos(player.yaw)*19);ctx.stroke();
+ const centers=[[-50,-105],[50,-105],[-50,-155],[50,-155],[-50,-205],[50,-205]];
+ ctx.fillStyle='#d7c6a2';
+ for(const [cx,cz] of centers)for(const [dx,dz] of [[-10,-10],[0,-10],[10,-10],[-10,0],[0,0],[10,0],[-10,10],[0,10],[10,10],[-10,20],[10,20]])ctx.fillRect(px(cx+dx)-2,py(cz+dz)-2,4,4);
+ // Player marker with direction arrow and soft cyan glow.
+ const x=px(player.x),y=py(player.z),angle=Math.atan2(-Math.sin(player.yaw),-Math.cos(player.yaw));
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ ctx.shadowColor='#35efff';ctx.shadowBlur=13;
+ ctx.fillStyle='#42f4ff';ctx.strokeStyle='#09232b';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,7);ctx.lineTo(0,4);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+ // North indicator.
+ ctx.fillStyle='#d5f5e9';ctx.font='bold 15px sans-serif';ctx.textAlign='right';ctx.fillText('N',W-8,19);
 }
 function animate(){if(!running)return;const dt=Math.min(clock.getDelta(),.04);update(dt);drawMiniMap();renderer.render(scene,camera);requestAnimationFrame(animate)}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.up.set(0,1,0);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);camera.rotation.z=0}
