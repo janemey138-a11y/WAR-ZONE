@@ -48,7 +48,7 @@ function cityTower(x,z){
  for(const dx of [-7,7])for(const dz of [-7,7]){
   const h=18+Math.random()*28,body=mat([0xcfd6dd,0x8796a8,0xd8c9ae][Math.floor(Math.random()*3)],.5,.3);
   box(9,h,9,body,x+dx,h/2,z+dz,false);
-  for(let y=3;y<h-1;y+=3)box(9.15,1.35,9.15,glass,x+dx,y,z+dz,false);
+  for(let y=3;y<h-1;y+=3)box(9.15,1.35,9.15,cityGlass,x+dx,y,z+dz,false);
  }
 }
 function cityPark(x,z){
