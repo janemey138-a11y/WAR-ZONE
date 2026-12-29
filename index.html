@@ -272,6 +272,57 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
    box(3,.12,.45,pitchLight,basementX+lx,basementY+3.55,basementZ+lz,false);
    const lamp=new THREE.PointLight(0xe5f2d7,2.1,27);lamp.position.set(basementX+lx,basementY+3.25,basementZ+lz);scene.add(lamp);
  }
+ // Two football teams play continuously on the covered pitch.
+ const footballers=[];
+ let footballBall=null,footballClock=0;
+ const teamMats=[mat(0xd52b2b,.75),mat(0xf0f0e8,.75)];
+ const shortsMats=[mat(0x202a38),mat(0x1d4c91)];
+ function makeFootballer(team,x,z,index){
+   const g=new THREE.Group(),shirt=teamMats[team],shorts=shortsMats[team],skin=mat(0xb98768),boots=mat(0x171b20);
+   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.62,4,8),shirt);torso.position.y=1.35;g.add(torso);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),skin);head.position.y=2.02;g.add(head);
+   const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,12,8),mat(0x29221d));hair.position.set(0,2.17,0);g.add(hair);
+   for(const side of [-1,1]){
+     const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.62,4,8),shorts);leg.position.set(side*.19,.55,0);g.add(leg);
+     const shoe=new THREE.Mesh(new THREE.BoxGeometry(.2,.12,.38),boots);shoe.position.set(side*.19,.12,-.1);g.add(shoe);
+   }
+   g.position.set(x,basementY+.18,z);scene.add(g);
+   const f={g,team,index,homeX:x,homeZ:z,phase:index*1.7+team*2.2};footballers.push(f);
+ }
+ for(let i=0;i<5;i++){
+   makeFootballer(0,basementX-34+i*8,basementZ-18+(i%2)*10,i);
+   makeFootballer(1,basementX+34-i*8,basementZ+18-(i%2)*10,i);
+ }
+ const ballMat=new THREE.MeshStandardMaterial({color:0xf5f4e9,roughness:.48});
+ footballBall=new THREE.Mesh(new THREE.SphereGeometry(.48,20,16),ballMat);
+ footballBall.position.set(basementX,basementY+.72,basementZ);footballBall.castShadow=true;scene.add(footballBall);
+ const blackPatch=mat(0x202326);
+ for(let i=0;i<5;i++){const patch=new THREE.Mesh(new THREE.CircleGeometry(.13,5),blackPatch);patch.position.set(Math.cos(i*1.256)*.475,Math.sin(i*1.256)*.475,0);patch.rotation.y=Math.PI/2;footballBall.add(patch)}
+ // Goal frames at both ends of the field.
+ const goalMat=mat(0xf2f0e7,.55);
+ for(const end of [-1,1]){
+   const gz=basementZ+end*32.2;
+   box(7.4,.16,.16,goalMat,basementX,basementY+2.1,gz,false);
+   box(.16,4.2,.16,goalMat,basementX-3.7,basementY+0.1,gz,false);
+   box(.16,4.2,.16,goalMat,basementX+3.7,basementY+0.1,gz,false);
+   for(let n=0;n<9;n++)box(.035,3.8,.035,goalMat,basementX-3.5+n*.875,basementY+2,gz+end*2.2,false);
+ }
+ function updateFootball(dt){
+   footballClock+=dt;
+   const bx=basementX+Math.sin(footballClock*.42)*17;
+   const bz=basementZ+Math.sin(footballClock*.31)*23;
+   footballBall.position.set(bx,basementY+.7+Math.abs(Math.sin(footballClock*5))*.18,bz);
+   footballBall.rotation.x+=dt*2.8;footballBall.rotation.z+=dt*1.9;
+   footballers.forEach(f=>{
+     const side=f.team===0?-1:1;
+     const targetX=bx+side*(4+Math.sin(footballClock+f.phase)*5)+(f.index-2)*2.2;
+     const targetZ=bz+Math.cos(footballClock*.8+f.phase)*(5+f.index*1.3);
+     const tx=f.homeX*.34+targetX*.66,tz=f.homeZ*.34+targetZ*.66;
+     f.g.position.x+=(tx-f.g.position.x)*Math.min(1,dt*.9);
+     f.g.position.z+=(tz-f.g.position.z)*Math.min(1,dt*.9);
+     f.g.rotation.y=Math.atan2(bx-f.g.position.x,bz-f.g.position.z);
+   });
+ }
  // Direct open stair entrance just inside house 55's front doorway.
  basementDoorZ=basementZ+6.2;
  const stairFrame=mat(0x68747a,.55,.35);
@@ -280,17 +331,7 @@ for(let i=0;i<18;i++){let x=(i%2?1:-1)*(8+(i%4)*4),z=-3-Math.floor(i/2)*6;box(1.
  box(.18,2.8,.18,stairFrame,basementX+1.05,-.9,basementDoorZ-.15,false);
  // Uncovered stairwell descends directly from the house entrance into the basement.
  for(let s=0;s<9;s++){const step=new THREE.Mesh(new THREE.BoxGeometry(1.7,.18,.62),bunkerMetal);step.position.set(basementX,basementY+3.55-s*.38,basementDoorZ-.35-s*.62);step.castShadow=true;scene.add(step)}
- // Hacker workstation: multiple glowing monitors, desk, server racks and equipment.
- box(5.8,.22,1.25,bunkerMetal,basementX,basementY+1.05,basementZ-4.5,false);
- for(let m=0;m<3;m++){
-   box(1.45,1.0,.12,bunkerMetal,basementX-2+m*2,basementY+2.0,basementZ-5.05,false);
-   const monitor=new THREE.Mesh(new THREE.PlaneGeometry(1.28,.82),new THREE.MeshBasicMaterial({color:m===1?0x19a8c2:0x126b80}));monitor.position.set(basementX-2+m*2,basementY+2.02,basementZ-4.97);scene.add(monitor);
- }
- for(let rack=0;rack<2;rack++){
-   box(1.1,2.8,1.0,bunkerMetal,basementX-5.4+rack*10.8,basementY+1.7,basementZ,false);
-   for(let led=0;led<5;led++){const light=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.035),mat(led%2?0x31d5a0:0x35a8e8,.25));light.position.set(basementX-5.4+rack*10.8-.28+led*.14,basementY+2.4,basementZ-.52);scene.add(light)}
- }
- for(let x=-4;x<=4;x+=2)box(.12,.12,.12,screenGlow,basementX+x,basementY+3.65,basementZ+5.7,false);
+ // No computers or server racks: the entire bunker is reserved for football.
  // The hatch can be used only from inside house 55; OPEN toggles basement access.
  // Player state is initialized after the world has been constructed.
  // Dog stays inside the fenced yard.
@@ -434,11 +475,9 @@ function update(dt){
      camera.up.set(0,1,0);camera.position.set(player.x,1.7,player.z);
      camera.rotation.set(0,player.yaw,0,'YXZ');
    }else if(player.inBasement){
-     // Exit only when the player reaches the bottom of the stairwell.
-     if(Math.hypot(player.x-basementX,player.z-basementDoorZ)<2.8){
-       player.inBasement=false;player.x=basementX;player.z=basementDoorZ+1.4;
-       camera.position.set(player.x,1.7,player.z);
-     }
+     // OPEN always works inside the bunker: use the marked stair exit from anywhere on the pitch.
+     player.inBasement=false;player.x=basementX;player.z=basementDoorZ+1.8;
+     camera.position.set(player.x,1.7,player.z);
    }else if(Math.hypot(player.x-basementX,player.z-basementDoorZ)<3.4){
      // Enter directly from the open front doorway down the visible stairs.
      player.inBasement=true;player.x=basementX;player.z=basementZ;
@@ -475,6 +514,7 @@ function update(dt){
    camera.position.set(player.x,player.inBasement?basementY+1.65:1.7,player.z);
  }
  for(const d of doors){const target=d.open?-Math.PI/2:0;d.angle+=(target-d.angle)*Math.min(1,dt*4.5);d.hinge.rotation.y=d.angle;}
+ if(player.inBasement&&typeof updateFootball==='function')updateFootball(dt);
 }
 function drawMiniMap(){
  const canvas=$('miniCanvas');if(!canvas||!player)return;
