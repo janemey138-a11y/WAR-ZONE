@@ -15,6 +15,7 @@ const $=id=>document.getElementById(id);
 let scene,camera,renderer,clock,player,keys={},running=false,moveSpeed=4.3,doors=[],car,initFailure=null,footballers=[],footballBall=null,footballClock=0;
 let basementY=-5.2,basementX=60,basementZ=-100,fenceZ=-90.8,h55x=60,basementDoorZ=-93.8;
 const worldColliders=[];
+let MAP=[],cityCars=[],cityPeople=[];
 function mat(color,rough=.9,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
 function box(w,h,d,m,x,y,z,collide=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(collide)worldColliders.push(new THREE.Box3().setFromObject(o));return o}
 function texture(color,seed=1){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=color;x.fillRect(0,0,512,512);let n=seed;for(let i=0;i<18000;i++){n=(n*1664525+1013904223)>>>0;let v=n%90;x.fillStyle='rgba(0,0,0,'+(v/900)+')';x.fillRect(n%512,(n>>>8)%512,1+(n%3),1+(n%3))}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,roughness:.92})}
@@ -25,8 +26,8 @@ scene.add(new THREE.HemisphereLight(0xcfe6ff,0x5a4a38,0.85));const sun=new THREE
 // BIG CITY MAP: replaces the previous village and extension map.
 const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(320,320),texture('#66884a',48));
 cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.02,0);cityGround.receiveShadow=true;scene.add(cityGround);
-const cityAsphalt=mat(0x3b3d40),cityPaving=texture('#aaa59b',4),citySand=texture('#d9c489',5),citySea=mat(0x1f6f9f,.15,.6),citySteel=mat(0x8d959c,.4,.8);
-const MAP=[
+const cityAsphalt=mat(0x3b3d40),cityPaving=texture('#aaa59b',4),citySand=texture('#d9c489',5),citySea=mat(0x1f6f9f,.15,.6),citySteel=mat(0x8d959c,.4,.8),cityTrim=mat(0xf2eee6);
+MAP=[
  'HHHPPAAA',
  'HHPPHHII',
  'HHDDDHII',
@@ -84,7 +85,7 @@ function cityStadium(x,z){
 }
 function cityAirport(x,z){
  cityFlat(38,34,cityPaving,x,z);cityFlat(38,9,cityAsphalt,x,z+8,.1);
- for(let dx=-15;dx<=15;dx+=10)cityFlat(4,.35,trim,x+dx,z+8,.16);
+ for(let dx=-15;dx<=15;dx+=10)cityFlat(4,.35,cityTrim,x+dx,z+8,.16);
  box(14,6,9,citySteel,x,3,z-10,false);
 }
 function cityBeach(x,z){cityFlat(40,40,citySand,x,z);for(let i=0;i<4;i++)cityTree(x+(Math.random()-.5)*28,z+(Math.random()-.5)*24)}
@@ -102,12 +103,12 @@ for(let i=0;i<=8;i++){
  cityFlat(.18,320,mat(0xe6c94b),line,0,.095);
  cityFlat(320,8,cityAsphalt,0,line,.045);
  cityFlat(320,.18,mat(0xe6c94b),0,line,.095);
- for(let p=-145;p<=145;p+=12){cityFlat(.16,3,trim,line-2.5,p,.105);cityFlat(.16,3,trim,line+2.5,p,.105)}
+ for(let p=-145;p<=145;p+=12){cityFlat(.16,3,cityTrim,line-2.5,p,.105);cityFlat(.16,3,cityTrim,line+2.5,p,.105)}
 }
 // Coastline and sea extension beyond the final city row.
 cityFlat(320,90,citySea,0,205,.02);
 // Civilian traffic follows the full grid and pedestrians walk beside the roads.
-const cityCars=[],cityPeople=[];
+cityCars.length=0;cityPeople.length=0;
 function makeCityCar(){
  const g=new THREE.Group(),paint=mat([0xb3121f,0x14418a,0xe9e9e9,0x1d1f23,0xd9a018][Math.floor(Math.random()*5)],.25,.55);
  const body=new THREE.Mesh(new THREE.BoxGeometry(4,1.05,1.8),paint);body.position.y=.85;g.add(body);
