@@ -90,9 +90,26 @@ function cityAirport(x,z){
 }
 function cityBeach(x,z){cityFlat(40,40,citySand,x,z);for(let i=0;i<4;i++)cityTree(x+(Math.random()-.5)*28,z+(Math.random()-.5)*24)}
 function cityWater(x,z){cityFlat(40,40,citySea,x,z)}
+function cityBuilding(x,z,w,h,d){
+ const wall=mat([0xd9b99b,0xe8dcc5,0xb5654a,0xc7d0d6][Math.floor(Math.random()*4)]);
+ const roof=mat([0x7a3428,0x3f4650,0x5b4636][Math.floor(Math.random()*3)]);
+ box(w,h,d,wall,x,h/2,z,false);
+ box(w+.35,.35,d+.35,roof,x,h+.12,z,false);
+ const pane=mat(0x34506b,.12,.65),frame=mat(0xf2eee6);
+ const rows=Math.max(1,Math.floor((h-1.2)/2.6));
+ for(let f=0;f<rows;f++)for(const side of [-1,1]){
+  const ww=Math.min(1.25,w*.25),xx=x+side*w*.27,yy=1.25+f*2.45;
+  if(yy+0.7<h){
+   box(ww+.12,1.05,.12,frame,xx,z+d/2+.04,yy,false);
+   box(ww,.9,.08,pane,xx,z+d/2+.11,yy,false);
+  }
+ }
+ const doorW=Math.min(1.2,w*.2);
+ box(doorW,Math.min(2.1,h*.55),.14,mat(0x4a2f22,.7),x,z+d/2+.1,Math.min(1.05,h*.25),false);
+}
 const cityDistrict={H(x,z,r,c){
- if(r===1&&c===5){building(x,z,14,8,10);return}
- for(const dx of [-8,8])for(const dz of [-8,8])building(x+dx,z+dz,6.5,5.8,5.8);
+ if(r===1&&c===5){cityBuilding(x,z,14,8,10);return}
+ for(const dx of [-8,8])for(const dz of [-8,8])cityBuilding(x+dx,z+dz,6.5,5.8,5.8);
  cityTree(x,z);
 },D:cityTower,P:cityPark,B:cityBazaar,M:cityMosque,I:cityFactory,S:cityStadium,A:cityAirport,N:cityBeach,W:cityWater};
 MAP.forEach((row,r)=>[...row].forEach((kind,c)=>cityDistrict[kind](cellAt(c),cellAt(r),r,c)));
