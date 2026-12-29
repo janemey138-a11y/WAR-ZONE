@@ -360,12 +360,12 @@ const olive=mat(0x46533a),rubber=mat(0x161a18),metal=mat(0x303a3c,.55,.55);box(5
  for(const x of [-1.14,1.14])for(const z of [-1.42,1.42]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.25,18),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.55,z);wheel.castShadow=true;car.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.27,12),carTrim);hub.rotation.z=Math.PI/2;hub.position.set(x,.55,z);car.add(hub)}
  for(const x of [-.76,.76]){carBox(.42,.18,.06,carLight,x,1.02,-2.28);carBox(.42,.18,.06,carRed,x,1.02,2.28)}
  carBox(1.7,.08,.12,carTrim,0,.53,-2.23);carBox(1.7,.08,.12,carTrim,0,.53,2.23);car.position.set(-4.2,0,-37);scene.add(car);
- // Civilian village life: exactly 150 pedestrians walking on the sidewalks.
+ // Civilian village life: 150 pedestrians use sidewalks beside both vertical and horizontal roads.
  const pedestrians=[],trafficCars=[];
  const pedestrianClothes=[0x345b86,0x6d4937,0x496b4b,0x8b6b35,0x6b526f,0x555d63,0x9a4f3d,0x526b70];
  const pedestrianSkin=[0xb98768,0x8b5d43,0xd0a17b,0x9c7054];
  const pedestrianHair=[0x211b18,0x403027,0x171717,0x6a4b32];
- function makePedestrian(index,x,z,dir){
+ function makePedestrian(index,x,z,dir,axis){
    const g=new THREE.Group();
    const shirt=mat(pedestrianClothes[index%pedestrianClothes.length]);
    const trousers=mat(index%3===0?0x343b43:(index%3===1?0x514638:0x293c35));
@@ -377,24 +377,30 @@ const olive=mat(0x46533a),rubber=mat(0x161a18),metal=mat(0x303a3c,.55,.55);box(5
    limb(new THREE.SphereGeometry(.16,10,7),hair,0,1.77,.015);
    const legs=[];
    for(const side of [-1,1]){
-     const leg=limb(new THREE.CapsuleGeometry(.075,.48,3,6),trousers,side*.105,.57,0);
-     legs.push(leg);
-     const arm=limb(new THREE.CapsuleGeometry(.065,.42,3,6),shirt,side*.29,1.18,0);
-     arm.rotation.z=side*.12;
+     const leg=limb(new THREE.CapsuleGeometry(.075,.48,3,6),trousers,side*.105,.57,0);legs.push(leg);
+     const arm=limb(new THREE.CapsuleGeometry(.065,.42,3,6),shirt,side*.29,1.18,0);arm.rotation.z=side*.12;
    }
-   g.position.set(x,0,z);g.rotation.y=dir>0?Math.PI:0;scene.add(g);
-   pedestrians.push({g,x,z,dir,phase:index*.71,legs,speed:1.05+(index%5)*.09,baseX:x});
+   g.position.set(x,0,z);
+   g.rotation.y=axis==="x"?(dir>0?-Math.PI/2:Math.PI/2):(dir>0?Math.PI:0);
+   scene.add(g);
+   pedestrians.push({g,x,z,dir,axis,phase:index*.71,legs,speed:1.05+(index%5)*.09,baseX:x,baseZ:z});
  }
- const sidewalkXs=[-68.5,-31.5,-18.5,18.5,31.5,68.5];
+ const verticalWalkX=[-68.5,-31.5,-18.5,18.5,31.5,68.5];
+ const horizontalWalkZ=[-87.5,-122.5,-137.5,-172.5,-187.5,-222.5,-237.5,-272.5,-287.5,-292.5];
  for(let i=0;i<150;i++){
-   const lane=i%sidewalkXs.length,slot=Math.floor(i/sidewalkXs.length);
-   const x=sidewalkXs[lane]+((slot%3)-1)*.55;
-   const z=-88-(slot*23.1)+(lane%2?8:0);
-   makePedestrian(i,x,z,(i%2===0)?1:-1);
+   if(i<75){
+     const lane=i%verticalWalkX.length,slot=Math.floor(i/verticalWalkX.length);
+     const x=verticalWalkX[lane]+((slot%3)-1)*.55,z=-88-(slot*16.1)+(lane%2?8:0);
+     makePedestrian(i,x,z,(i%2===0)?1:-1,"z");
+   }else{
+     const k=i-75,lane=k%horizontalWalkZ.length,slot=Math.floor(k/horizontalWalkZ.length);
+     const z=horizontalWalkZ[lane],x=-70+slot*17.5+(lane%2?3:0);
+     makePedestrian(i,x,z,(k%2===0)?1:-1,"x");
+   }
  }
- // Fifty civilian vehicles: varied body styles and colours, with matching scale.
+ // 50 equal-scale civilian cars are distributed across every main avenue and cross street.
  const trafficColors=[0x244e78,0x9a2925,0xe2dfd2,0x28312f,0x9b7b42,0x536b86,0xeeeeea,0x586044,0x333b53,0x6d493a];
- function makeTrafficCar(index,x,z,dir,roadWidth){
+ function makeTrafficCar(index,x,z,dir,axis){
    const g=new THREE.Group(),color=mat(trafficColors[index%trafficColors.length],.4,.28);
    const trim=mat(0x171d20,.55,.25),glassMat=new THREE.MeshStandardMaterial({color:0x8fc4d2,roughness:.22,metalness:.12});
    const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.62,4.05),color);body.position.y=.72;g.add(body);
@@ -409,37 +415,57 @@ const olive=mat(0x46533a),rubber=mat(0x161a18),metal=mat(0x303a3c,.55,.55);box(5
      const a=new THREE.Mesh(new THREE.BoxGeometry(.35,.13,.045),lamp);a.position.set(lx,.83,-2.04);g.add(a);
      const b=new THREE.Mesh(new THREE.BoxGeometry(.35,.13,.045),tail);b.position.set(lx,.83,2.04);g.add(b);
    }
-   // Every vehicle shares the same footprint; roof profiles vary slightly by type.
    if(index%4===1){const roofBox=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,1.65),trim);roofBox.position.set(0,1.7,-.05);g.add(roofBox)}
-   g.position.set(x,0,z);g.rotation.y=dir>0?Math.PI:0;scene.add(g);
-   trafficCars.push({g,dir,speed:2.0+(index%4)*.35,minZ:-286,maxZ:-78});
+   g.position.set(x,0,z);
+   g.rotation.y=axis==="x"?(dir>0?-Math.PI/2:Math.PI/2):(dir>0?Math.PI:0);
+   scene.add(g);
+   trafficCars.push({g,dir,axis,speed:2.0+(index%4)*.35});
  }
- const trafficRoads=[{x:-75,w:10},{x:-25,w:10},{x:0,w:14},{x:25,w:10},{x:75,w:10}];
+ // Five vertical roads and five horizontal roads; five vehicles on each, in marked lanes.
+ const verticalRoads=[-75,-25,0,25,75],horizontalRoads=[-80,-130,-180,-230,-280];
  let vehicleIndex=0;
- for(const roadInfo of trafficRoads){
-   const laneOffset=roadInfo.w===14?3.3:2.15;
-   for(const dir of [-1,1]){
-     const laneX=roadInfo.x+(dir===1?-laneOffset:laneOffset);
-     for(let j=0;j<5;j++){
-       makeTrafficCar(vehicleIndex++,laneX,-91-j*39,dir,roadInfo.w);
-     }
+ for(const roadX of verticalRoads){
+   for(let j=0;j<5;j++){
+     const dir=j%2===0?1:-1,lane=dir>0?-2.15:2.15;
+     makeTrafficCar(vehicleIndex++,roadX+lane,-91-j*39,dir,"z");
    }
  }
- // Keep pedestrian and traffic motion on their designated paths.
+ for(const roadZ of horizontalRoads){
+   for(let j=0;j<5;j++){
+     const dir=j%2===0?1:-1,lane=dir>0?2.15:-2.15;
+     makeTrafficCar(vehicleIndex++,-67+j*31.5,roadZ+lane,dir,"x");
+   }
+ }
+ // Keep every pedestrian on a sidewalk and every vehicle on a marked road lane.
  function updateVillageLife(dt){
    for(const p of pedestrians){
-     p.z+=p.dir*p.speed*dt;
-     if(p.z>-83)p.z=-282-(p.z+83);
-     if(p.z<-286)p.z=-84-( -286-p.z);
-     p.g.position.z=p.z;
-     p.g.position.x=p.baseX+Math.sin(p.z*.035+p.phase)*.22;
-     p.legs[0].rotation.x=Math.sin(p.z*1.8+p.phase)*.38;
-     p.legs[1].rotation.x=-Math.sin(p.z*1.8+p.phase)*.38;
+     const step=p.dir*p.speed*dt;
+     if(p.axis==="z"){
+       p.z+=step;
+       if(p.z>-78)p.z=-286-(p.z+78);
+       if(p.z<-292)p.z=-79-(-292-p.z);
+       p.g.position.z=p.z;
+       p.g.position.x=p.baseX+Math.sin(p.z*.035+p.phase)*.12;
+     }else{
+       p.x+=step;
+       if(p.x>74)p.x=-74+(p.x-74);
+       if(p.x<-74)p.x=74-(-74-p.x);
+       p.g.position.x=p.x;
+       p.g.position.z=p.baseZ+Math.sin(p.x*.035+p.phase)*.12;
+     }
+     const gait=Math.sin((p.axis==="z"?p.z:p.x)*1.8+p.phase)*.38;
+     p.legs[0].rotation.x=gait;p.legs[1].rotation.x=-gait;
    }
    for(const v of trafficCars){
-     v.g.position.z+=v.dir*v.speed*dt;
-     if(v.g.position.z>-78)v.g.position.z=-286;
-     if(v.g.position.z<-286)v.g.position.z=-78;
+     if(v.axis==="z"){
+       v.g.position.z+=v.dir*v.speed*dt;
+       if(v.g.position.z>-78)v.g.position.z=-286;
+       if(v.g.position.z<-286)v.g.position.z=-78;
+     }else{
+       v.g.position.x+=v.dir*v.speed*dt;
+       if(v.g.position.x>75)v.g.position.x=-75;
+       if(v.g.position.x<-75)v.g.position.x=75;
+     }
    }
  }
 
