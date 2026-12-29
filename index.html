@@ -26,7 +26,7 @@ scene.add(new THREE.HemisphereLight(0xcfe6ff,0x5a4a38,0.85));const sun=new THREE
 // BIG CITY MAP: replaces the previous village and extension map.
 const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(320,320),texture('#66884a',48));
 cityGround.rotation.x=-Math.PI/2;cityGround.position.set(0,-.02,0);cityGround.receiveShadow=true;scene.add(cityGround);
-const cityAsphalt=mat(0x3b3d40),cityPaving=texture('#aaa59b',4),citySand=texture('#d9c489',5),citySea=mat(0x1f6f9f,.15,.6),citySteel=mat(0x8d959c,.4,.8),cityTrim=mat(0xf2eee6);
+const cityAsphalt=mat(0x3b3d40),cityPaving=texture('#aaa59b',4),citySand=texture('#d9c489',5),citySea=mat(0x1f6f9f,.15,.6),citySteel=mat(0x8d959c,.4,.8),cityTrim=mat(0xf2eee6),cityGlass=mat(0x34506b,.12,.65);
 MAP=[
  'HHHPPAAA',
  'HHPPHHII',
@@ -129,7 +129,7 @@ cityCars.length=0;cityPeople.length=0;
 function makeCityCar(){
  const g=new THREE.Group(),paint=mat([0xb3121f,0x14418a,0xe9e9e9,0x1d1f23,0xd9a018][Math.floor(Math.random()*5)],.25,.55);
  const body=new THREE.Mesh(new THREE.BoxGeometry(4,1.05,1.8),paint);body.position.y=.85;g.add(body);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.25,.85,1.55),glass);cabin.position.set(-.15,1.75,0);g.add(cabin);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.25,.85,1.55),cityGlass);cabin.position.set(-.15,1.75,0);g.add(cabin);
  for(const x of [-1.3,1.3])for(const z of [-.92,.92]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,16),mat(0x17181a));w.rotation.x=Math.PI/2;w.position.set(x,.48,z);g.add(w)}
  return g;
 }
