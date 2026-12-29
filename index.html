@@ -437,7 +437,7 @@ const olive=mat(0x46533a),rubber=mat(0x161a18),metal=mat(0x303a3c,.55,.55);box(5
    }
  }
  // Keep every pedestrian on a sidewalk and every vehicle on a marked road lane.
- function updateVillageLife(dt){
+ window.updateVillageLife=function updateVillageLife(dt){
    for(const p of pedestrians){
      const step=p.dir*p.speed*dt;
      if(p.axis==="z"){
@@ -467,7 +467,7 @@ const olive=mat(0x46533a),rubber=mat(0x161a18),metal=mat(0x303a3c,.55,.55);box(5
        if(v.g.position.x<-75)v.g.position.x=75;
      }
    }
- }
+ };
 
 // Original starter-area trees removed as requested.
 
@@ -628,7 +628,7 @@ function update(dt){
    camera.position.set(player.x,player.inBasement?basementY+1.65:1.7,player.z);
  }
  for(const d of doors){const target=d.open?-Math.PI/2:0;d.angle+=(target-d.angle)*Math.min(1,dt*4.5);d.hinge.rotation.y=d.angle;}
- if(typeof updateVillageLife==='function')updateVillageLife(dt);
+ if(typeof window.updateVillageLife==='function')window.updateVillageLife(dt);
  if(player.inBasement&&window.updateFootball)window.updateFootball(dt);
 }
 function drawMiniMap(){
