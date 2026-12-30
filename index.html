@@ -1,14 +1,51 @@
 <!doctype html>
-<html lang="en">
+<html lang="ps">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WAR-ZONE</title>
+<title>WAR-ZONE | Car Racing</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101820;color:#fff;font-family:Arial,sans-serif}h1{margin:0;font-size:clamp(38px,9vw,76px);letter-spacing:.14em}
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#fff;font-family:Arial,sans-serif;text-align:center}
+header{padding:14px 10px;background:#18232d;border-bottom:2px solid #e7ad20}
+h1{margin:0;color:#f4b51b;letter-spacing:.12em;font-size:clamp(30px,7vw,48px)}
+p{margin:6px 0;font-size:14px;color:#cbd5df}
+#hud{display:flex;justify-content:center;gap:28px;padding:10px;font-weight:bold}
+#game{display:block;width:min(94vw,420px);height:min(68vh,620px);margin:0 auto;background:#252b31;border:3px solid #d69b18;border-radius:12px;touch-action:none}
+.controls{display:flex;justify-content:center;gap:24px;padding:14px}
+button{border:0;border-radius:12px;background:#e8ad19;color:#111;font-size:22px;font-weight:bold;padding:13px 28px;min-width:90px}
+#start{font-size:17px;background:#fff;margin:4px 0 18px}
 </style>
 </head>
 <body>
-<h1>WAR-ZONE</h1>
+<header><h1>WAR-ZONE</h1><p>CAR RACING • موټر ځغلونه</p></header>
+<div id="hud"><span>سکور: <b id="score">0</b></span><span>سرعت: <b id="speed">1</b></span></div>
+<canvas id="game" width="420" height="620" aria-label="Car racing game"></canvas>
+<div class="controls"><button id="left" aria-label="چپ">⬅</button><button id="right" aria-label="ښي">➡</button></div>
+<button id="start">لوبه پیل / بیا پیل</button>
+<p>په موبایل کې غشي کېکاږه؛ په کمپیوټر کې د کیبورډ ← او → تڼۍ وکاروه.</p>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d'),scoreEl=document.getElementById('score'),speedEl=document.getElementById('speed');
+let player={x:190,y:510,w:42,h:76},cars=[],score=0,frame=0,running=false,keys={left:false,right:false},raf=0;
+function car(px,py,color){x.fillStyle=color;x.fillRect(px,py,42,76);x.fillStyle='#bde7f5';x.fillRect(px+7,py+10,28,17);x.fillRect(px+7,py+49,28,14);x.fillStyle='#111';x.fillRect(px-3,py+12,5,18);x.fillRect(px+40,py+12,5,18);x.fillRect(px-3,py+50,5,18);x.fillRect(px+40,py+50,5,18)}
+function draw(){
+ x.fillStyle='#30363c';x.fillRect(0,0,420,620);x.fillStyle='#27733d';x.fillRect(0,0,38,620);x.fillRect(382,0,38,620);
+ x.fillStyle='#f3f3f3';for(let y=-20;y<640;y+=100){x.fillRect(137,y+((frame*5)%100),7,48);x.fillRect(276,y+((frame*5)%100),7,48)}
+ car(player.x,player.y,'#e9ad18');cars.forEach(a=>car(a.x,a.y,a.color));
+}
+function reset(){cancelAnimationFrame(raf);player.x=190;cars=[];score=0;frame=0;running=true;scoreEl.textContent='0';loop()}
+function loop(){
+ if(!running)return;frame++;let speed=4+Math.min(score/180,5);speedEl.textContent=Math.floor(speed/4);
+ if(keys.left)player.x-=6;if(keys.right)player.x+=6;player.x=Math.max(45,Math.min(333,player.x));
+ if(frame%Math.max(24,65-Math.floor(score/30))===0){let lanes=[55,190,323];let lane=lanes[Math.floor(Math.random()*3)];cars.push({x:lane,y:-85,color:['#e44b3c','#3689d8','#dedede'][Math.floor(Math.random()*3)]})}
+ cars.forEach(a=>a.y+=speed);cars=cars.filter(a=>a.y<650);
+ for(const a of cars){if(player.x<a.x+39&&player.x+42>a.x+3&&player.y<a.y+70&&player.y+76>a.y+5){running=false;x.fillStyle='rgba(0,0,0,.72)';x.fillRect(35,245,350,130);x.fillStyle='white';x.font='bold 30px Arial';x.textAlign='center';x.fillText('لوبه ختمه شوه!',210,300);x.font='18px Arial';x.fillText('بیا پیل لپاره تڼۍ کېکاږه',210,337);return}}
+ score++;scoreEl.textContent=score;draw();raf=requestAnimationFrame(loop)
+}
+function setKey(k,v){keys[k]=v}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')setKey('left',true);if(e.key==='ArrowRight'||e.key==='d')setKey('right',true)});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')setKey('left',false);if(e.key==='ArrowRight'||e.key==='d')setKey('right',false)});
+for(const [id,k] of [['left','left'],['right','right']]){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))}
+document.getElementById('start').addEventListener('click',reset);draw();
+</script>
 </body>
 </html>
