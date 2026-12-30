@@ -1,84 +1,14 @@
 <!doctype html>
-<html lang="ps">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WAR-ZONE | LUDO</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAR-ZONE</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101820;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
-header{text-align:center;padding:18px 12px;background:#172733;border-bottom:2px solid #39c58a}
-h1{margin:0;letter-spacing:.12em;font-size:clamp(27px,7vw,44px)}.sub{color:#9bb3c1;margin-top:6px}
-main{width:min(960px,100%);margin:auto;padding:14px;display:grid;grid-template-columns:minmax(280px,1fr) minmax(250px,330px);gap:18px}
-.panel{background:#192b37;border:1px solid #36505f;border-radius:16px;padding:14px}
-.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);background:#f5f2e9;border:5px solid #e9e4d8;border-radius:8px;overflow:hidden;position:relative}
-.cell{border:1px solid #ddd8cc;display:flex;align-items:center;justify-content:center;position:relative}
-.red{background:#ed6262}.green{background:#54c98b}.yellow{background:#f4d35e}.blue{background:#62a9ef}
-.home{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:8%;padding:12%;border:2px solid #fff}
-.home span{background:#fff;border-radius:50%;border:2px solid #ddd}
-.lane-red{background:#f6aaaa}.lane-green{background:#a9ebc7}.lane-yellow{background:#fae9a5}.lane-blue{background:#acd2f7}
-.center{background:conic-gradient(#ed6262 0 25%,#54c98b 0 50%,#f4d35e 0 75%,#62a9ef 0);border:1px solid #fff}
-.token{width:82%;height:82%;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #333;cursor:pointer;font-weight:bold;color:#17202a;font-size:clamp(8px,2vw,14px);z-index:2}
-.token:disabled{cursor:default;opacity:.65}.token.active{outline:3px solid #fff;transform:scale(1.08)}
-.controls h2{margin:0 0 10px}.turn{font-size:18px;font-weight:bold;margin:12px 0}.dice{font-size:64px;text-align:center;background:#0e1b24;border-radius:14px;padding:8px;margin:12px 0}
-button,select{font:inherit;border:0;border-radius:10px;padding:12px;background:#39c58a;color:#082117;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}.actions{display:grid;gap:9px}.secondary{background:#2c4656;color:#fff}
-.players{display:grid;gap:8px;margin-top:14px}.player{padding:9px;border-radius:9px;background:#233b49;display:flex;justify-content:space-between}.player.current{outline:2px solid #39c58a}
-.note{color:#c3d1d9;line-height:1.5;font-size:14px}.hidden{display:none}
-@media(max-width:700px){main{grid-template-columns:1fr;padding:9px}.controls{order:-1}.board{max-width:540px;margin:auto}.panel{padding:11px}}
-</style></head>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101820;color:#fff;font-family:Arial,sans-serif}h1{margin:0;font-size:clamp(38px,9vw,76px);letter-spacing:.14em}
+</style>
+</head>
 <body>
-<header><h1>WAR-ZONE</h1><div class="sub">LUDO GAME · د ملګرو سره لوبه</div></header>
-<main>
-<section class="panel"><div id="board" class="board" aria-label="Ludo board"></div></section>
-<aside class="panel controls">
-<h2>🎲 LUDO</h2>
-<label for="count">د لوبغاړو شمېر</label><br><select id="count"><option value="2">۲ لوبغاړي</option><option value="3">۳ لوبغاړي</option><option value="4" selected>۴ لوبغاړي</option></select>
-<div class="turn" id="turn">د سره لوبغاړي وار</div><div class="dice" id="dice">⚄</div>
-<div class="actions"><button id="roll">تاس واچوه</button><button id="new" class="secondary">نوې لوبه</button></div>
-<div class="players" id="players"></div>
-<p class="note">لارښوونه: تاس واچوه. د مهرې د کور څخه د ایستلو لپاره ۶ ته اړتیا ده. بیا پر خپلې فعالې مهرې کلیک وکړه. د مخالف مهره په نیولو سره کور ته ستنېږي. لومړی چې څلور مهرې هدف ته ورسوي، ګټونکی دی.</p>
-</aside></main>
-<script>
-(()=>{
-const colors=['red','green','yellow','blue'], names=['سور','شنه','ژېړ','آبي'], diceFaces=['⚀','⚁','⚂','⚃','⚄','⚅'];
-const board=document.getElementById('board'),dice=document.getElementById('dice'),turnEl=document.getElementById('turn'),playersEl=document.getElementById('players'),rollBtn=document.getElementById('roll');
-const track=[];
-[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]].forEach(p=>track.push(p));
-const starts=[0,13,26,39],homes=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
-const bases=[[[1,1],[1,4],[4,1],[4,4]],[[1,10],[1,13],[4,10],[4,13]],[[10,10],[10,13],[13,10],[13,13]],[[10,1],[10,4],[13,1],[13,4]]];
-let count=4,turn=0,rolled=null,finished=false,tokens=[];
-function initTokens(){tokens=Array.from({length:count},()=>Array.from({length:4},()=>({step:-1})));turn=0;rolled=null;finished=false;render()}
-function cell(r,c,cls=''){const e=document.createElement('div');e.className='cell '+cls;e.style.gridRow=(r+1);e.style.gridColumn=(c+1);board.appendChild(e);return e}
-function render(){
- board.innerHTML='';
- // colored home quarters
- [[0,0,'red'],[0,9,'green'],[9,9,'yellow'],[9,0,'blue']].forEach(([r,c,col])=>{const e=cell(r,c,'home '+col);e.style.gridRow=(r+1)+' / span 6';e.style.gridColumn=(c+1)+' / span 6';for(let i=0;i<4;i++)e.appendChild(document.createElement('span'))});
- track.forEach(([r,c],i)=>cell(r,c,i===0?'red':i===13?'green':i===26?'yellow':i===39?'blue':''));
- homes.forEach((lane,p)=>lane.forEach(([r,c])=>cell(r,c,'lane-'+colors[p])));
- const mid=cell(6,6,'center');mid.style.gridRow='7 / span 3';mid.style.gridColumn='7 / span 3';
- tokens.forEach((arr,p)=>arr.forEach((t,i)=>{
- let pos;if(t.step===-1)pos=bases[p][i];else if(t.step>=57)pos=[7,7];else if(t.step>=52)pos=homes[p][t.step-52];else pos=track[(starts[p]+t.step)%52];
- let target=board.querySelector('.cell[style*="grid-row: '+(pos[0]+1)+';"][style*="grid-column: '+(pos[1]+1)+';"]');
- if(!target)target=cell(pos[0],pos[1]);
- const b=document.createElement('button');b.className='token '+colors[p]+(p===turn&&canMove(t)?' active':'');b.textContent=i+1;b.style.background=({red:'#ed6262',green:'#54c98b',yellow:'#f4d35e',blue:'#62a9ef'})[colors[p]];b.disabled=!(p===turn&&rolled!==null&&canMove(t));b.title=names[p]+' '+(i+1);b.onclick=()=>move(p,i);target.appendChild(b);
- }));
- turnEl.textContent=finished?'لوبه پای ته ورسېده': 'د '+names[turn]+' لوبغاړي وار';
- dice.textContent=rolled===null?'🎲':diceFaces[rolled-1];
- rollBtn.disabled=rolled!==null||finished;
- playersEl.innerHTML='';for(let p=0;p<count;p++){const d=document.createElement('div');d.className='player '+(p===turn&&!finished?'current':'');d.innerHTML='<span>'+names[p]+'</span><b>'+tokens[p].filter(t=>t.step===57).length+'/4 کور ته رسېدلي</b>';playersEl.appendChild(d)}
-}
-function canMove(t){if(t.step===57)return false;if(t.step===-1)return rolled===6;if(t.step>=52)return t.step+(rolled||0)<=57;return t.step+(rolled||0)<=57}
-function move(p,i){if(p!==turn||rolled===null)return;const t=tokens[p][i];if(!canMove(t))return;
- if(t.step===-1)t.step=0;else t.step+=rolled;
- if(t.step>=57)t.step=57;
- if(t.step>=0&&t.step<52){const square=(starts[p]+t.step)%52;const safe=[0,8,13,21,26,34,39,47];if(!safe.includes(square)){for(let q=0;q<count;q++)if(q!==p)tokens[q].forEach(other=>{if(other.step>=0&&other.step<52&&(starts[q]+other.step)%52===square)other.step=-1})}}
- const six=rolled===6;rolled=null;
- if(tokens[p].every(x=>x.step===57)){finished=true;turnEl.textContent='🎉 '+names[p]+' لوبغاړی ګټونکی شو!'}
- else if(!six)turn=(turn+1)%count;
- render();
-}
-rollBtn.onclick=()=>{if(rolled!==null||finished)return;rolled=Math.floor(Math.random()*6)+1;render();if(!tokens[turn].some(canMove)){setTimeout(()=>{rolled=null;turn=(turn+1)%count;render()},650)}};
-document.getElementById('new').onclick=initTokens;
-document.getElementById('count').onchange=e=>{count=Number(e.target.value);initTokens()};
-initTokens();
-})();
-</script></body></html>
+<h1>WAR-ZONE</h1>
+</body>
+</html>
